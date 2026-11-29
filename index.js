@@ -106,4 +106,5 @@ exports.resetPassword = functions.https.onRequest(async (req, res) => {
   }
 });
 
-Object.assign(exports, require("./smile"));
+/* Added helpers: each file adds its own functions. */
+["smile", "paystack", "sms", "tracker", "gps", "insurance", "helpers"].forEach((m) => Object.assign(exports, require("./" + m)));

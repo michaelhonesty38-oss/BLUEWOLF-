@@ -161,10 +161,10 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
   function refresh() {
     if (!A) return Promise.resolve();
     clearTimeout(timer);
-    return Promise.all([call("/users"), call("/orders"), call("/openRequests"), call("/adminNotes"), call("/config/insurance"), call("/config/payments"), call("/connections/bank"), call("/config/promo"), tab === "shops" ?  Promise.all([call("/shops"), call("/shopsPrivate"), call("/products")]) : Promise.resolve(null), call("/config/payto"), call("/config/fares"), call("/config/zones"), call("/sos", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/reports", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/config/places").catch(function () { return null; }), call("/placeSuggestions", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/support").catch(function () { return null; }), call("/config/features").catch(function () { return null; }), call("/trackers").catch(function () { return null; }), call("/driverLive").catch(function () { return null; }), call("/trackerLive").catch(function () { return null; }), call("/staff").catch(function () { return null; }), call("/staffProposals").catch(function () { return null; }), call("/staffNotes").catch(function () { return null; }), call("/payouts").catch(function () { return null; }), call("/payHolds").catch(function () { return null; }), call("/withdrawals").catch(function () { return null; }), call("/driverBank").catch(function () { return null; }), call("/staffPayConfirms").catch(function () { return null; }), call("/driverPlans").catch(function () { return null; }), call("/planRequests").catch(function () { return null; }), call("/config/plans").catch(function () { return null; }), call("/config/paystack").catch(function () { return null; })]).then(function (r) {
+    return Promise.all([call("/users"), call("/orders"), call("/openRequests"), call("/adminNotes"), call("/config/insurance"), call("/config/payments"), call("/connections/bank"), call("/config/promo"), tab === "shops" ?  Promise.all([call("/shops"), call("/shopsPrivate"), call("/products")]) : Promise.resolve(null), call("/config/payto"), call("/config/fares"), call("/config/zones"), call("/sos", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/reports", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/config/places").catch(function () { return null; }), call("/placeSuggestions", "GET", undefined, "orderBy=%22%24key%22&limitToLast=100").catch(function () { return null; }), call("/support").catch(function () { return null; }), call("/config/features").catch(function () { return null; }), call("/trackers").catch(function () { return null; }), call("/driverLive").catch(function () { return null; }), call("/trackerLive").catch(function () { return null; }), call("/staff").catch(function () { return null; }), call("/staffProposals").catch(function () { return null; }), call("/staffNotes").catch(function () { return null; }), call("/payouts").catch(function () { return null; }), call("/payHolds").catch(function () { return null; }), call("/withdrawals").catch(function () { return null; }), call("/driverBank").catch(function () { return null; }), call("/staffPayConfirms").catch(function () { return null; }), call("/driverPlans").catch(function () { return null; }), call("/planRequests").catch(function () { return null; }), call("/config/plans").catch(function () { return null; }), call("/config/paystack").catch(function () { return null; }), call("/helperConfig").catch(function () { return null; }), call("/helperStatus").catch(function () { return null; }), call("/insuranceOrders").catch(function () { return null; }), call("/gpsFlags").catch(function () { return null; }), call("/gpsChecks", "GET", undefined, "orderBy=%22%24key%22&limitToLast=40").catch(function () { return null; }), call("/connections/firebasehelper").catch(function () { return null; })]).then(function (r) {
       var keep = D;
       D = { users: r[0] || {}, orders: r[1] || {}, reqs: r[2] || {}, notes: r[3] || {}, ins: !!(r[4] && r[4].enabled === true), cfg: r[4] || null, pay: r[5] || null, bank: r[6] || null, promo: r[7] || null, payto: r[9] || null, fares: r[10] || null, zones: r[11] || null, sos: r[12] || {}, reps: r[13] || {}, places: r[14] || null, psug: r[15] || {}, sup: r[16] || {}, feat: r[17] || {}, trk: r[18] || {}, dlive: r[19] || {}, tlive: r[20] || {},
-        payouts: r[24] || {}, holds: r[25] || {}, pconf: r[28] || {}, dplans: r[29] || {}, preq: r[30] || {}, pcfg: r[31] || null, pstk: r[32] || null, wd: r[26] || {}, dbank: r[27] || {}, staff: r[21] || {}, sprops: r[22] || {}, snotes: r[23] || {}, shops: r[8] ? (r[8][0] || {}) : keep.shops, sp: r[8] ? (r[8][1] || {}) : keep.sp, prods: r[8] ? (r[8][2] || {}) : keep.prods, pics: keep.pics };
+        payouts: r[24] || {}, holds: r[25] || {}, pconf: r[28] || {}, dplans: r[29] || {}, preq: r[30] || {}, pcfg: r[31] || null, pstk: r[32] || null, hcfg: r[33] || {}, hstat: r[34] || {}, insq: r[35] || {}, gflags: r[36] || {}, gchecks: r[37] || {}, fbh: r[38] || {}, wd: r[26] || {}, dbank: r[27] || {}, staff: r[21] || {}, sprops: r[22] || {}, snotes: r[23] || {}, shops: r[8] ? (r[8][0] || {}) : keep.shops, sp: r[8] ? (r[8][1] || {}) : keep.sp, prods: r[8] ? (r[8][2] || {}) : keep.prods, pics: keep.pics };
       if (D.bank && D.bank.accountNumber && (!D.payto || D.payto.accountNumber !== D.bank.accountNumber)) { call("/config/payto", "PUT", { bankName: D.bank.bankName || "", accountName: D.bank.accountName || "", accountNumber: D.bank.accountNumber }).catch(function () {}); }
       $("live").textContent = "Live"; $("live").className = "pill ok"; sosWatch(); staffWatch(); draw();
     }).catch(function () { $("live").textContent = "Connection problem"; $("live").className = "pill bad"; })
@@ -404,7 +404,7 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
     monnify: { label: "Monnify", need: "now", group: "Payments (choose at least one)", purpose: "Virtual bank accounts for wallet top-ups, card payments and bank payouts to drivers.", where: "monnify.com > Settings > API keys and contract code (use the sandbox first).",
       fields: [["apiKey", "API key"], ["secretKey", "Secret key", 1], ["contractCode", "Contract code"], ["webhookSecret", "Webhook secret", 1]] },
     paystack: { label: "Paystack", need: "optional", group: "Payments (choose at least one)", purpose: "Another card and transfer processor. You only need one payment partner.", where: "paystack.com > Settings > API keys & webhooks.",
-      fields: [["publicKey", "Public key"], ["secretKey", "Secret key", 1], ["webhookSecret", "Webhook secret", 1]] },
+      fields: [["publicKey", "Public key"], ["secretKey", "Secret key (also signs the webhook)", 1]] },
     myka: { label: "Myka (insurance broker)", need: "now", group: "Insurance", purpose: "Issues driver repair cover and trip cover, and sends policies on WhatsApp.", where: "Ask Myka for API access after your agreement. They give the base URL and key.",
       fields: [["baseUrl", "API base URL"], ["apiKey", "API key", 1]] },
     insurer2: { label: "Insurance partner 2 (optional)", need: "optional", group: "Insurance", purpose: "A second insurer, for example one for mechanical (repair) cover.", where: "Ask the insurer for API access after your agreement.", fields: [["baseUrl", "API base URL"], ["apiKey", "API key", 1]] },
@@ -426,7 +426,7 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
     mapbox: { label: "Mapbox (maps, place search, routes)", need: "optional", group: "Maps and tracking", purpose: "Better maps, place search and road routes in the app. The PUBLIC token (starts with pk.) is shared with the app on purpose. The SECRET token (starts with sk.) stays here for the helper that cleans GPS data.", where: "account.mapbox.com > Tokens. Copy the Default public token (pk.). To restrict it, add your website address under URL restrictions.",
       fields: [["publicToken", "Public token (pk.)"], ["secretToken", "Secret token (sk.)", 1]] },
     tracker: { label: "Vehicle tracker server (Traccar)", need: "optional", group: "Maps and tracking", purpose: "Your tracker server, so vehicle positions can be read and checked against the driver's phone.", where: "Your Traccar server address and an API token from Traccar > Settings > Preferences > Token.",
-      fields: [["serverUrl", "Server address, https://..."], ["apiToken", "API token", 1]] },
+      fields: [["serverUrl", "Server address, e.g. http://203.0.113.5:8082"], ["apiToken", "API token", 1], ["bridgeKey", "Bridge password (make up a long one; Traccar uses it to push positions)", 1]] },
     termii: { label: "Termii (Nigerian SMS and OTP)", need: "optional", group: "Messages", purpose: "A Nigerian SMS and one-time-code service. An alternative to Twilio, often cheaper for Nigerian numbers.", where: "termii.com > Dashboard > API. Copy the API key and register a Sender ID.",
       fields: [["apiKey", "API key", 1], ["senderId", "Sender ID"]] },
     africastalking: { label: "Africa's Talking (SMS and voice)", need: "optional", group: "Messages", purpose: "Another SMS and voice option for Africa.", where: "africastalking.com > Settings > API Key. The username is on the dashboard (use sandbox first).",
@@ -441,6 +441,8 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
       fields: [["projectId", "Firebase project ID"], ["region", "Function region (e.g. us-central1)"]] },
     smileid: { label: "Smile ID (driver identity check)", need: "optional", group: "Driver identity", purpose: "Checks a driver's face, NIN and driver's licence against official records. The key stays in your database where only your admin login can read it. Only the Blue Wolf helper (Cloud Function) uses it.", where: "usesmileid.com > sign up > Portal > API keys. Your Partner ID is on the same page. Use Sandbox first.",
       fields: [["partnerId", "Partner ID"], ["apiKey", "API key", 1]] },
+    insurer: { label: "Insurance partner (automatic purchase)", need: "optional", group: "Insurance", purpose: "Your licensed insurer or broker. When a driver's plan starts, Blue Wolf sends the driver, vehicle and dates to this address and records the policy number they return. Without it, orders wait in Server helpers for you to buy by hand.", where: "Ask your insurer or broker for their API address (https://...) and key. The header name is only needed if they do not use a Bearer key. The callback key is a password you make up for them to confirm policies back to you.",
+      fields: [["apiUrl", "Insurer API address, https://..."], ["apiKey", "API key", 1], ["authHeader", "Key header name (leave empty for Bearer)"], ["callbackKey", "Callback password (make up a long one)", 1]] },
     email: { label: "Email sending", need: "optional", group: "Messages", purpose: "Sends receipts and admin alerts by email.", where: "resend.com or sendgrid.com > API keys.",
       fields: [["provider", "Provider name"], ["apiKey", "API key", 1], ["fromEmail", "Sender email address"]] }
   };
@@ -742,6 +744,7 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
     list.append(h("div", { class: "kv" }, h("div", null, h("span", { text: "Company bank account  " }), D.bank && D.bank.accountNumber ? "saved" : "NEEDED")));
     keys.forEach(function (p) { list.append(h("div", { class: "kv" }, h("div", null, h("span", { text: PROV[p].label + "  " }), savedFlag(p) ? "saved" : PROV[p].need === "now" ? "NEEDED" : "optional"))); });
     v.append(list);
+    v.append(h("h2", { text: "Server helpers" }), helpersCard());
     var seen = {};
     keys.forEach(function (p) { var g = PROV[p].group; if (p === "smileid") v.append(h("h2", { text: "Driver prepaid plans" }), planCard(), h("h2", { text: g }), smileCard()); if (!seen[g]) { seen[g] = 1; if (p !== "smileid") v.append(h("h2", { text: g })); } v.append(keyCard(p)); });
     recalc();
@@ -1002,6 +1005,83 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
     act(id ? call("/shops/" + id, "PATCH", rec).then(function () { return call("/shopsPrivate/" + id, "PATCH", priv); })
       : call("/shops", "POST", Object.assign({ createdAt: Date.now() }, rec)).then(function (r) { return call("/shopsPrivate/" + r.name, "PUT", priv); }));
   }
+  /* ---------- server helpers (Paystack checks, SMS, tracker bridge, GPS cleaning, insurance purchase) ---------- */
+  var HDEF = { paystackAuto: true, smsAlerts: false, smsProvider: "twilio", smsOnlyIfNoPush: true, sosSms: false, ownerPhone: "", otpEnabled: false, trackerPull: true, gpsCleaning: true, gpsMaxKmh: 160, gpsMismatchM: 800, insuranceAuto: false };
+  function hcv(k) { var c = D.hcfg || {}; return c[k] === undefined ? HDEF[k] : c[k]; }
+  function helperBase() { var f = D.fbh || {}; return f.projectId ? "https://" + (f.region || "us-central1") + "-" + f.projectId + ".cloudfunctions.net" : ""; }
+  function helperCall(body) {
+    var base = helperBase(); if (!base) return Promise.resolve({ ok: false, msg: "Save your Firebase project ID in the Firebase helper card below first." });
+    return token().then(function (t) { return fetch(base + "/helperTest", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify(body) }); })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, msg: "No answer (" + r.status + "). The helpers may not be deployed yet." }; }); })
+      .catch(function () { return { ok: false, msg: "Could not reach the helpers. Are they deployed?" }; });
+  }
+  function dshort(ts) { return ts ? new Date(ts).toLocaleDateString("en-GB") : "-"; }
+  function helpersCard() {
+    var box = h("div", { class: "card hl", id: "helpers-card" }, h("h3", { text: "Server helpers" }),
+      h("p", { class: "muted small", text: "Paystack checks, SMS, tracker bridge, GPS cleaning and insurance purchase run on Firebase after the cloud helpers are deployed (Blaze plan). Save each key in the cards below, then tap Test." }));
+    var out = h("p", { class: "small", id: "hl-out", role: "status" });
+    function show(r) { out.textContent = (r && r.msg) || ""; out.className = "small" + (r && r.ok ? "" : " err"); }
+    function stat(k) { var s = (D.hstat || {})[k]; return s ? (s.ok ? "OK: " : "PROBLEM: ") + (s.msg || "") + " (" + ago(s.t) + ")" : "No activity yet."; }
+    var phone = h("input", { type: "text", id: "hl-testphone", placeholder: "Test phone, e.g. 08012345678", maxlength: "14", oninput: function () { dirty = true; } });
+    function trow(name, key, action, extra) {
+      var b = h("button", { type: "button", class: "btn ghost", id: "hl-test-" + key, onclick: function () { b.disabled = true; out.textContent = "Testing..."; helperCall({ action: action, to: extra ? phone.value.trim() : undefined }).then(function (r) { show(r); b.disabled = false; }); } }, "Test");
+      return h("div", { class: "kv" }, h("div", null, h("b", { text: name }), h("div", { class: "muted small", id: "hl-st-" + key, text: stat(key) })), b);
+    }
+    box.append(trow("Paystack card checks", "paystack", "paystack"), trow("Twilio SMS", "sms", "sms", true), phone, trow("Tracker bridge (Traccar)", "tracker", "tracker"), trow("GPS cleaning", "gps", "gps"), trow("Insurance purchase", "insurance", "insurance"), out);
+    var base = helperBase();
+    box.append(h("h3", { text: "Addresses to paste into the other services" }), base ? h("div", { class: "list", id: "hl-urls" },
+      h("p", { class: "small", text: "Paystack > Settings > API Keys & Webhooks > Webhook URL:" }), h("code", { text: base + "/paystackWebhook" }),
+      h("p", { class: "small", text: "Traccar server forward address (replace the password with your bridge password):" }), h("code", { text: base + "/trackerIngest?key=YOUR_BRIDGE_PASSWORD" }),
+      h("p", { class: "small", text: "Insurer callback address (replace with your callback password):" }), h("code", { text: base + "/insurerCallback?key=YOUR_CALLBACK_PASSWORD" })) : h("p", { class: "muted small", text: "Save the Firebase project ID in the Firebase helper card below to see these." }));
+    /* settings */
+    function cb(k, label) { return h("label", { class: "row", for: "hc-" + k }, h("input", { type: "checkbox", id: "hc-" + k, checked: hcv(k) === true, onchange: function () { dirty = true; } }), h("span", { text: " " + label })); }
+    var prov = h("select", { id: "hc-smsProvider", onchange: function () { dirty = true; } }, [["twilio", "Twilio"], ["termii", "Termii"]].map(function (o) { return h("option", Object.assign({ value: o[0] }, hcv("smsProvider") === o[0] ? { selected: true } : {}), o[1]); }));
+    var own = h("input", { type: "text", id: "hc-ownerPhone", value: hcv("ownerPhone") || "", placeholder: "Your phone for SOS texts", maxlength: "14", oninput: function () { dirty = true; } });
+    var mk = h("input", { type: "text", id: "hc-gpsMaxKmh", inputmode: "numeric", value: String(hcv("gpsMaxKmh")), maxlength: "3", oninput: function () { dirty = true; } });
+    var mm = h("input", { type: "text", id: "hc-gpsMismatchM", inputmode: "numeric", value: String(hcv("gpsMismatchM")), maxlength: "4", oninput: function () { dirty = true; } });
+    var err = h("p", { class: "err", id: "hc-err", role: "alert" });
+    box.append(h("h3", { text: "Helper switches" }),
+      cb("paystackAuto", "Switch on a driver's card plan automatically after Paystack confirms the payment"),
+      cb("smsAlerts", "SMS trip alerts (accepted, arrived, finished)"), cb("smsOnlyIfNoPush", "Only text people who have no phone alert set up"),
+      h("label", { for: "hc-smsProvider" }, "SMS provider", prov), cb("sosSms", "Text me when someone presses SOS"), h("label", { for: "hc-ownerPhone" }, "My phone number for SOS texts", own),
+      cb("otpEnabled", "Allow phone check codes (Twilio Verify; the app does not use them yet)"),
+      cb("trackerPull", "Ask the Traccar server for positions every 2 minutes"),
+      cb("gpsCleaning", "GPS cleaning"), h("label", { for: "hc-gpsMaxKmh" }, "Treat a jump faster than this (km/h) as a bad point", mk), h("label", { for: "hc-gpsMismatchM" }, "Flag when tracker and phone differ by more than (metres)", mm),
+      cb("insuranceAuto", "Buy insurance automatically through the insurance partner"), err,
+      h("button", { type: "button", class: "btn", id: "hc-save", onclick: function () {
+        var o = {}; ["paystackAuto", "smsAlerts", "smsOnlyIfNoPush", "sosSms", "otpEnabled", "trackerPull", "gpsCleaning", "insuranceAuto"].forEach(function (k) { o[k] = $("hc-" + k).checked; });
+        o.smsProvider = $("hc-smsProvider").value; o.ownerPhone = $("hc-ownerPhone").value.trim().replace(/\s+/g, "");
+        if (o.ownerPhone && !/^(0[0-9]{10}|234[0-9]{10})$/.test(o.ownerPhone)) { err.textContent = "Type your phone as 08012345678."; return; }
+        o.gpsMaxKmh = Math.round(Number($("hc-gpsMaxKmh").value)); o.gpsMismatchM = Math.round(Number($("hc-gpsMismatchM").value));
+        if (!(o.gpsMaxKmh >= 60 && o.gpsMaxKmh <= 300)) { err.textContent = "Speed must be between 60 and 300."; return; }
+        if (!(o.gpsMismatchM >= 100 && o.gpsMismatchM <= 5000)) { err.textContent = "Distance must be between 100 and 5000."; return; }
+        err.textContent = ""; dirty = false; act(call("/helperConfig", "PATCH", o));
+      } }, "Save switches"));
+    /* insurance orders */
+    var io = D.insq || {}, ids = Object.keys(io).sort(function (a, b) { return (io[b].createdAt || 0) - (io[a].createdAt || 0); }).slice(0, 30);
+    box.append(h("h3", { text: "Insurance to buy" }), h("p", { class: "muted small", text: "One line for each plan or earned month. Nothing says bought unless a policy number is recorded." }));
+    if (!ids.length) box.append(h("p", { class: "empty", text: "None yet." }));
+    ids.forEach(function (id) {
+      var o = io[id], pol = h("input", { type: "text", id: "ins-pol-" + id, placeholder: "Policy number", maxlength: "40", oninput: function () { dirty = true; } });
+      box.append(h("div", { class: "list", id: "ins-" + id }, h("div", null, h("b", { text: (o.name || "Driver") + " " + (o.plate || "") }), h("div", { class: "muted small", text: (o.vehicle || "") + ", " + dshort(o.from) + " to " + dshort(o.until) + ", " + (o.source === "earned" ? "earned by trips" : "plan") + ", phone " + (o.phone || "-") + ". Status: " + o.status + (o.policyNumber ? " (" + o.policyNumber + ")" : "") + (o.error ? " [" + o.error + "]" : "") })),
+        o.status === "bought" ? null : h("div", { class: "row" }, pol,
+          h("button", { type: "button", class: "btn good", onclick: function () { var v = pol.value.trim(); if (v.length < 3) { flash("Type the policy number."); return; } dirty = false; act(call("/insuranceOrders/" + id, "PATCH", { status: "bought", policyNumber: v, boughtAt: Date.now(), error: null })); } }, "Mark bought"),
+          h("button", { type: "button", class: "btn ghost", onclick: function () { out.textContent = "Sending to the insurer..."; act(helperCall({ action: "insurance", id: id }).then(show)); } }, "Send to insurer"))));
+    });
+    /* GPS flags */
+    var gf = D.gflags || {}, gk = Object.keys(gf);
+    box.append(h("h3", { text: "GPS flags" }));
+    if (!gk.length) box.append(h("p", { class: "empty", text: "None." }));
+    gk.forEach(function (u) { var f = gf[u] || {};
+      box.append(h("div", { class: "row between", id: "gf-" + u }, h("div", null, h("b", { text: nameOf(u) }), h("div", { class: "muted small", text: (f.bad ? "Bad points: " + f.bad.reason + " x" + f.bad.n + " (" + ago(f.bad.t) + "). " : "") + (f.tracker ? "Tracker is " + f.tracker.km + " km from the phone (" + ago(f.tracker.t) + ")." : "") })),
+        h("button", { type: "button", class: "btn ghost", onclick: function () { act(call("/gpsFlags/" + u, "DELETE")); } }, "Clear")));
+    });
+    var gc = D.gchecks || {}, bad = Object.keys(gc).filter(function (k) { return gc[k] && (gc[k].jumps > 0 || gc[k].ok === false); });
+    box.append(h("h3", { text: "Trips with GPS problems" }));
+    if (!bad.length) box.append(h("p", { class: "empty", text: "None in the latest trips." }));
+    bad.forEach(function (k) { var c = gc[k]; box.append(h("div", { class: "kv" }, h("div", null, h("span", { text: "Trip " + k.slice(-6) + "  " }), (c.jumps || 0) + " jumps, raw " + c.rawKm + " km, cleaned " + c.cleanKm + " km" + (c.note ? " (" + c.note + ")" : "")))); });
+    return box;
+  }
   function planCard() {
     var c = D.pcfg || {}, pstk = D.pstk || {}, pcode = pstk.planCode || "", box = h("div", { class: "card hl", id: "plan-cfg" }, h("h3", { text: "Driver prepaid plans" }),
       h("p", { class: "muted small", text: "A driver pays ahead for 1, 3 or 12 months. Their insurance for that time is included and your commission on their trips drops to the rate below (15 means the driver keeps 85%). You must arrange the insurance cover with your insurer for each paid driver." }));
@@ -1016,7 +1096,7 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
         if (o.trips < 0 || o.trips > 100000) { err.textContent = "Check the trips number."; return; }
         if ([o.p1, o.p3, o.p12].some(function (x) { return x < 0 || x > 1e8; }) || o.rate < 1 || o.rate > 50) { err.textContent = "Check the numbers. The rate must be between 1 and 50."; return; }
         if (o.on && !(o.p1 || o.p3 || o.p12)) { err.textContent = "Set at least one price before you switch plans on."; return; }
-        act(call("/config/plans", "PUT", o).then(function () { return call("/config/paystack", "PUT", { publicKey: pk, planCode: code, updatedAt: Date.now() }); }));
+        act(call("/config/plans", "PUT", o).then(function () { return call("/config/paystack", "PUT", { publicKey: pk, planCode: code, verifyUrl: helperBase() ? helperBase() + "/paystackVerify" : null, updatedAt: Date.now() }); }));
       } }, "Save"));
     var reqs = Object.keys(D.preq || {}).filter(function (u) { return D.preq[u].status === "pending"; });
     box.append(h("h3", { text: "Plan payments to confirm" }));

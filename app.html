@@ -769,16 +769,15 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
       return h("div", { class: "photo-in" }, h("label", { for: id + "-" + key, class: "btn ghost takebtn" }, label, inp), hint ? h("p", { class: "small muted", text: hint }) : null, h("div", { class: "row" }, img, st));
     }
     k.el = h("div", { class: "list", id: id + "-kit" },
-      h("p", { class: "small muted", text: "Blue Wolf checks these by hand before you can drive. They are private and are used only to approve you." }),
       h("label", { for: id + "-exp" }, "Driver's licence expiry date", k.exp),
       h("label", { for: id + "-vin" }, "Vehicle identification (chassis) number", k.vin),
       k.idBox = h("div", { class: "list", id: id + "-idbox" },
         h("label", { for: id + "-nin" }, "NIN (National Identification Number)", k.nin),
-        pf("selfie", "Take a clear selfie", "Face the camera in good light. We compare it with your ID photos.", "user"),
+        pf("selfie", "Take a clear selfie", "", "user"),
         pf("ninPic", "Photo of your NIN slip or card", "", ""),
         pf("licencePic", "Photo of your driver's licence", "", "")),
-      k.smileNote = h("p", { class: "small", id: id + "-smilenote", hidden: true, text: "Your face, NIN and driver's licence are checked by Smile ID, an identity verification service. After you send this form you will see a button to start the check. You do not upload ID photos here." }),
-      pf("receiptPic", "Photo of the vehicle receipt or ownership papers", "This helps us make sure the vehicle is not stolen.", ""));
+      k.smileNote = h("p", { class: "small", id: id + "-smilenote", hidden: true, text: "Face, NIN and driver's licence check (Smile ID) follows after you send this form." }),
+      pf("receiptPic", "Photo of the vehicle receipt or ownership papers", "", ""));
     k.read = function () {
       var vin = k.vin.value.trim().toUpperCase().replace(/\s+/g, ""), nin = k.nin.value.replace(/\D/g, ""), exp = k.exp.value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(exp) || exp < new Date().toISOString().slice(0, 10)) return { err: "Enter a licence expiry date that has not passed." };
@@ -896,7 +895,7 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
       jobs.push(call("/config/payto", "GET").then(function (c) { PAYTO = c && c.accountNumber ? c : null; }).catch(function () {}));
       jobs.push(call("/config/promo", "GET").then(function (c) { PROMO.on = !(c && c.fundraise === false); }).catch(function () {}));
       jobs.push(call("/config/plans", "GET").then(function (c) { PLANS = { on: !!(c && c.on === true), p1: num(c && c.p1, 0, 0, 1e8), p3: num(c && c.p3, 0, 0, 1e8), p12: num(c && c.p12, 0, 0, 1e8), rate: num(c && c.rate, 15, 1, 50), trips: Math.round(num(c && c.trips, 0, 0, 100000)), card: PLANS.card }; }).catch(function () {}));
-      jobs.push(call("/config/paystack", "GET").then(function (c) { PLANS.card = c && /^pk_(test|live)_[A-Za-z0-9]{10,80}$/.test(c.publicKey || "") && /^PLN_[A-Za-z0-9]{6,30}$/.test(c.planCode || "") ? { key: c.publicKey, plan: c.planCode } : null; }).catch(function () {}));
+      jobs.push(call("/config/paystack", "GET").then(function (c) { PLANS.card = c && /^pk_(test|live)_[A-Za-z0-9]{10,80}$/.test(c.publicKey || "") && /^PLN_[A-Za-z0-9]{6,30}$/.test(c.planCode || "") ? { key: c.publicKey, plan: c.planCode, verify: /^https:\/\/[a-z0-9.-]+\.cloudfunctions\.net\/paystackVerify$/.test(c.verifyUrl || "") ? c.verifyUrl : "" } : null; }).catch(function () {}));
       jobs.push(isApprovedDriver() ? call("/driverPlans/" + S.uid, "GET").then(function (c) { S.dplan = c || null; }).catch(function () {}) : Promise.resolve());
       jobs.push(isApprovedDriver() ? call("/planRequests/" + S.uid, "GET").then(function (c) { S.dreq = c || null; }).catch(function () {}) : Promise.resolve());
       return Promise.all(jobs).then(function (res) {
@@ -2574,7 +2573,7 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
           loadPaystack().then(function () {
             var ref = "PLC" + S.uid.slice(-4).toUpperCase() + Date.now();
             window.PaystackPop.setup({ key: PLANS.card.key, email: mail, amount: Math.round(PLANS.p1 * 100), currency: "NGN", plan: PLANS.card.plan, ref: ref,
-              callback: function (r) { call("/planRequests/" + S.uid, "PUT", { months: 1, amount: PLANS.p1, ref: String((r && r.reference) || ref).slice(0, 20), method: "card", status: "pending", t: Date.now() }).then(function () { S.dreq = { months: 1, amount: PLANS.p1, ref: ref, status: "pending" }; renderDriverPlan(); }).catch(function () { err.textContent = "The payment went through but we could not record it. Tell Blue Wolf your reference: " + ref; }); },
+              callback: function (r) { call("/planRequests/" + S.uid, "PUT", { months: 1, amount: PLANS.p1, ref: String((r && r.reference) || ref).slice(0, 20), method: "card", status: "pending", t: Date.now() }).then(function () { S.dreq = { months: 1, amount: PLANS.p1, ref: ref, status: "pending" }; renderDriverPlan(); return PLANS.card.verify ? token().then(function (t) { return fetch(PLANS.card.verify, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ reference: String((r && r.reference) || ref).slice(0, 20) }) }); }).then(function () { return Promise.all([call("/planRequests/" + S.uid, "GET"), call("/driverPlans/" + S.uid, "GET")]); }).then(function (x) { S.dreq = x[0] || S.dreq; S.dplan = x[1] || S.dplan; renderDriverPlan(); }).catch(function () {}) : null; }).catch(function () { err.textContent = "The payment went through but we could not record it. Tell Blue Wolf your reference: " + ref; }); },
               onClose: function () {} }).openIframe();
           }).catch(function () { err.textContent = "Could not open the card page. Check your network and try again."; });
         } }, "Pay monthly by card"));
@@ -2853,7 +2852,7 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
     f.drvBox = h("div", { class: "list" },
       h("label", { for: "g-tier" }, "Vehicle type", f.tier), h("label", { for: "g-veh" }, "Vehicle", f.veh), h("label", { for: "g-plate" }, "Plate number", f.plate), h("label", { for: "g-lic" }, "Driver's licence number", f.lic),
       (f.kit = driverKit("g")).el,
-      h("p", { class: "small muted", text: "Blue Wolf reviews every driver by hand and may call you. After approval you visit Blue Wolf in person so a tracker is fitted to your vehicle. You cannot take jobs until you are approved." }));
+      h("p", { class: "small muted", text: "After approval, visit Blue Wolf in person to have a tracker fitted to your vehicle." }));
     f.shCac = h("input", { type: "text", id: "g-cac", placeholder: "e.g. RC1234567 or BN1234567", maxlength: "12", autocapitalize: "characters", autocomplete: "off" });
     f.shNoCac = h("input", { type: "checkbox", id: "g-nocac", onchange: function () { updateGate(); } });
     f.shNin = h("input", { type: "text", id: "g-shnin", inputmode: "numeric", placeholder: "11-digit NIN", maxlength: "11", autocomplete: "off" });
@@ -2868,7 +2867,7 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
     }
     f.shCacBox = h("div", { class: "list", id: "g-cacbox" }, h("label", { for: "g-cac" }, "CAC registration number (RC or BN)", f.shCac), h("label", { class: "row" }, f.shNoCac, h("span", { text: " My business has no CAC number" })));
     f.shPersonal = h("div", { class: "list", id: "g-shpersonal", hidden: true }, h("p", { class: "small muted", text: "No CAC number? Give the owner's details instead." }),
-      h("label", { for: "g-shnin" }, "Owner's NIN (National Identification Number)", f.shNin), shPic("shNinPic", "Photo of the NIN slip or card", "", ""), h("label", { for: "g-shlic" }, "Licence or permit number", f.shLic), shPic("shLicPic", "Photo of the licence or permit", "A local government trade permit or any other licence you hold.", ""));
+      h("label", { for: "g-shnin" }, "Owner's NIN (National Identification Number)", f.shNin), shPic("shNinPic", "Photo of the NIN slip or card", "", ""), h("label", { for: "g-shlic" }, "Licence or permit number", f.shLic), shPic("shLicPic", "Photo of the licence or permit", "", ""));
     f.shName = h("input", { type: "text", id: "g-shname", placeholder: "Shop name", maxlength: "60", autocomplete: "off" });
     f.shArea = h("input", { type: "text", id: "g-sharea", placeholder: "Street or area, e.g. Okpanam Road, Asaba", maxlength: "80", autocomplete: "off" });
     f.shLocSt = h("p", { class: "small muted", id: "g-shloc-st", text: "Stand in your shop, then tap the button." });
@@ -2878,8 +2877,8 @@ select { width: 100%; min-height: 48px; background: var(--ink-3); border: 1px so
       navigator.geolocation.getCurrentPosition(function (p) { gate.shopPt = { lat: Math.round(p.coords.latitude * 1e6) / 1e6, lng: Math.round(p.coords.longitude * 1e6) / 1e6 }; f.shLocSt.textContent = "Shop location saved (accurate to about " + Math.round(p.coords.accuracy) + " m)."; },
         function () { f.shLocSt.textContent = "Could not get the location. Allow location for Blue Wolf and try again."; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
     } }, "Use my location as the shop's location");
-    f.shopBox = h("div", { class: "list", id: "g-shopbox" }, h("label", { for: "g-shname" }, "Shop name", f.shName), h("label", { for: "g-sharea" }, "Where is the shop", f.shArea), f.shLoc, f.shLocSt, shPic("shopPic", "Photo of the shop (front)", "Show the shop front and its sign.", "environment"), f.shCacBox, f.shPersonal,
-      h("p", { class: "small muted", text: "Blue Wolf approves every shop. After you sign up you can list your items with their NAFDAC numbers, expiry dates and photos. Customers see them once you are approved." }));
+    f.shopBox = h("div", { class: "list", id: "g-shopbox" }, h("label", { for: "g-shname" }, "Shop name", f.shName), h("label", { for: "g-sharea" }, "Where is the shop", f.shArea), f.shLoc, f.shLocSt, shPic("shopPic", "Photo of the shop (front)", "", "environment"), f.shCacBox, f.shPersonal
+    );
     f.email = h("input", { type: "email", id: "g-email", autocomplete: "email", maxlength: "80", placeholder: "name@example.com" });
     f.emailL = h("label", { for: "g-email" }, "Email for password reset (recommended)", f.email);
     f.forgot = h("button", { type: "button", class: "linkbtn", id: "g-forgot", onclick: function () { gate.mode = "forgot"; f.err.textContent = ""; updateGate(); } }, "Forgot password?");
