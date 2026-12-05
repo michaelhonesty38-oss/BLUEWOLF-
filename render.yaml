@@ -1,0 +1,20 @@
+# Render Blueprint: runs the Blue Wolf helpers on Render's free web service (no Firebase Blaze plan needed).
+services:
+  - type: web
+    name: bluewolf-helpers
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: NODE_PATH=$PWD/server/node_modules node server/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_DATABASE_URL
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: HELPER_BASE_URL
+        sync: false
