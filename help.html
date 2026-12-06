@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Center | Blue Wolf</title><meta name="description" content="Answers to common questions about the Blue Wolf app."><meta name="theme-color" content="#060b18">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#060b18;--ink-2:#0c1426;--ink-3:#131d36;--line:#233052;--gold:#4f8cff;--gold-soft:#9bbcff;--text:#ece8dc;--muted:#a0a7b8}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);background:var(--ink-2)}header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px}
+header a{color:var(--text);text-decoration:none;font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:22px}header a.b{font:600 14px "Instrument Sans";color:var(--gold-soft)}
+h1{font:800 clamp(34px,8vw,54px)/1.05 "Big Shoulders Display",sans-serif;margin:32px 0 8px}
+h2{font:800 24px "Big Shoulders Display",sans-serif;color:var(--gold-soft);margin:32px 0 10px}
+.lead{color:var(--muted);margin:0 0 18px}
+input{width:100%;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--ink-3);color:var(--text);font:inherit}
+input:focus{outline:2px solid var(--gold)}
+details.q{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold)}details[open] summary:after{content:"\2212"}
+details p{margin:0;padding:0 16px 16px;color:var(--muted)}
+#ask{background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}#ans{margin:8px 0 0;color:var(--text)}#ans .u{color:var(--gold-soft);font-weight:600;margin-top:6px}#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--ink-2);color:var(--text);font:inherit;font-size:14px;cursor:pointer}#none{display:none;color:var(--muted);margin-top:20px}
+footer{margin:48px 0 32px;color:var(--muted);font-size:14px}footer a{color:var(--gold-soft)}
+</style></head><body>
+<header><div class="wrap"><a href="index.html">Blue Wolf</a><a class="b" href="index.html#contact">Contact</a></div></header>
+<main class="wrap"><h1>Help Center</h1><p class="lead">Questions and answers about the Blue Wolf app.</p>
+<div id="ask"><b>Ask a question</b><div id="ans" aria-live="polite"></div><div id="chips"></div></div>
+<input id="s" type="search" enterkeyhint="search" placeholder="Type your question or a word, then press Enter" aria-label="Search questions" autocomplete="off">
+<p id="none">No question matches. Try another word, or use Contact on the home page.</p>
+<div id="list">
+<h2>Getting started</h2>
+<details class="q"><summary>What is Blue Wolf?</summary><p>Blue Wolf is a Nigerian ride, delivery and shop-marketplace app starting with a controlled pilot in Asaba. It is pre-launch, so features and availability can change.</p></details>
+<details class="q"><summary>How do I get the app?</summary><p>Use the Download the app button on the home page. Install it on your Android phone and create an account.</p></details>
+<details class="q"><summary>What types of account are there?</summary><p>There are three: customer, driver and shop. A driver can switch to a customer account. A customer can apply to become a driver on our website. Shops are business accounts and cannot switch.</p></details>
+<details class="q"><summary>How does a customer become a driver?</summary><p>Open https://michaelhonesty38-oss.github.io/BLUEWOLF-/app.html?driver=1 in your phone browser, log in with your customer account and fill in the driver registration. Blue Wolf checks every driver by hand before approving.</p></details>
+<details class="q"><summary>Can I switch between driver and customer?</summary><p>Drivers can switch to customer. A customer can apply to become a driver on our website (see Becoming a driver). Once approved, they can switch between driver and customer. Shops cannot switch.</p></details>
+<h2>Ordering</h2>
+<details class="q"><summary>How do I order a ride or a delivery?</summary><p>Open the app, set the pick-up and drop-off locations, and send the request. Nearby free drivers are shown and you choose one.</p></details>
+<details class="q"><summary>Can I order from a shop?</summary><p>Yes. Partner shops list their items in the app. You pick items, set your delivery location and pay in the same way as any other order.</p></details>
+<details class="q"><summary>Why do I choose my driver?</summary><p>The app shows nearby drivers who are free, so you can pick one. Availability is not guaranteed and depends on drivers being online near you.</p></details>
+<details class="q"><summary>Can I talk to my driver?</summary><p>Yes, through the chat inside the app. Phone numbers are not shown in the chat.</p></details>
+<details class="q"><summary>What if I cannot find a driver?</summary><p>Drivers must be online and free near you. If none is shown, try again after a few minutes. Blue Wolf cannot promise a driver at every moment.</p></details>
+<h2>Paying</h2>
+<details class="q"><summary>How do I pay?</summary><p>Pay by bank transfer. You can use Pay now in the app, which opens a Paystack bank transfer, or follow the bank details shown for manual transfer.</p></details>
+<details class="q"><summary>Why must the name on my bank account match my Blue Wolf account?</summary><p>Blue Wolf checks that the sender name on the transfer matches the name on your account. If it does not match, the payment is held for a manual check and your trip opens later.</p></details>
+<details class="q"><summary>What happens after I pay?</summary><p>Your payment is checked. When it is confirmed, the money is held safely (escrow) and your trip opens to drivers. Nothing is released to the driver yet.</p></details>
+<details class="q"><summary>When does the driver get paid?</summary><p>Only after both you and the driver confirm the trip is done. Then the payment is released and Blue Wolf pays the driver.</p></details>
+<details class="q"><summary>My payment is not confirmed yet. What now?</summary><p>Some payments need a manual check, for example if the name or amount does not match. Wait a little, and check the order in the app. Do not pay the same order twice.</p></details>
+<details class="q"><summary>Do you take card or crypto payments?</summary><p>Customers pay by bank transfer. Crypto is not supported.</p></details>
+<h2>Safety</h2>
+<details class="q"><summary>What is the SOS button?</summary><p>SOS lets you alert Blue Wolf during a trip if you feel unsafe. In a real emergency, also contact the police or emergency services.</p></details>
+<details class="q"><summary>How are trips protected?</summary><p>Payments are held until both sides confirm. Drivers are approved before they can accept trips. The app keeps photo proof and tracks trips, and it works with weak connections where it can.</p></details>
+<details class="q"><summary>Is there insurance?</summary><p>Insurance, where offered, is bought from licensed insurers. Blue Wolf does not issue policies itself. Availability depends on the insurer.</p></details>
+<h2>Becoming a driver</h2>
+<details class="q"><summary>How do I become a driver?</summary><p>Register as a driver in the app and upload the requirements shown on the registration page. Your application is reviewed and you can start only once it is approved.</p></details>
+<details class="q"><summary>What happens after I am approved?</summary><p>You will be asked to visit for your vehicle tracker. After that you can go online and receive requests.</p></details>
+<details class="q"><summary>What do drivers pay?</summary><p>Blue Wolf takes a 20% commission, so the driver keeps 80%. Drivers who take a prepaid plan have a lower rate of 15%. These are starting figures and may change.</p></details>
+<details class="q"><summary>How do I withdraw my earnings?</summary><p>Request a withdrawal in the app. Requests are checked and paid by the Blue Wolf owner. They are not paid automatically.</p></details>
+<h2>Shops</h2>
+<details class="q"><summary>How do I add items to my shop?</summary><p>Open the app, go to your shop card on the home screen and tap Add or change my items. Enter the name, price, NAFDAC details if the item has any, and a clear photo of the item. Your items show in your shop list straight away, and to all customers once your shop is approved.</p></details>
+<details class="q"><summary>I cannot see the items I uploaded.</summary><p>Open Add or change my items from your shop card. Your items are listed there and in Shopping marked Your item. Pull the page or reopen the app to refresh. If your shop is not approved yet, other customers cannot see them.</p></details>
+<details class="q"><summary>How does a shop join?</summary><p>Register as a shop in the app and upload the requirements shown: CAC registration or NIN, a business licence, and NAFDAC where it applies. Shops are reviewed before they appear.</p></details>
+<details class="q"><summary>What does a shop pay?</summary><p>Blue Wolf keeps 10% of the price of each item sold through the app. The customer pays for the goods and the delivery to Blue Wolf. After the delivery is confirmed, Blue Wolf pays the driver and pays the shop, less the 10%.</p></details>
+<h2>Photos and documents</h2>
+<details class="q"><summary>Why was my photo not accepted?</summary><p>The app checks that a photo is clear, bright, large enough and looks like what was asked for, for example a document or a shop front. Retake it in good light, hold the phone steady and fit the whole document or shop front in the picture.</p></details>
+<details class="q"><summary>Who checks my documents?</summary><p>Blue Wolf reviews every driver and shop application before approval. Photos that are unclear or do not match the details are not approved.</p></details>
+<h2>Accounts</h2>
+<details class="q"><summary>I forgot my password.</summary><p>Use the reset option on the sign-in screen. If you still cannot get in, contact Blue Wolf through the Contact section of the home page.</p></details>
+<details class="q"><summary>Can Blue Wolf suspend my account?</summary><p>Accounts can be reviewed or suspended if there are signs of fraud, fake payments or misuse. Only the owner can suspend an account.</p></details>
+</div>
+<footer>Blue Wolf is pre-launch and starting with a pilot in Asaba. Answers here describe how the app is designed to work and may change. <a href="index.html">Back to home</a></footer></main>
+<script>
+(function(){var s=document.getElementById("s"),L=document.getElementById("list"),n=document.getElementById("none");
+s.addEventListener("input",function(){var v=s.value.toLowerCase().trim(),any=false;
+L.querySelectorAll("details").forEach(function(d){var m=!v||d.textContent.toLowerCase().indexOf(v)>-1;d.style.display=m?"":"none";if(m)any=true;d.open=!!v&&m});
+L.querySelectorAll("h2").forEach(function(h){var e=h.nextElementSibling,show=false;while(e&&e.tagName==="DETAILS"){if(e.style.display!=="none")show=true;e=e.nextElementSibling}h.style.display=show?"":"none"});
+n.style.display=any?"none":"block"})})();
+</script><script>
+(function(){var FAQ=[];document.querySelectorAll("details.q").forEach(function(d){FAQ.push({q:d.querySelector("summary").textContent,a:d.querySelector("p").textContent,d:d})});
+var STOP="the a an and or to of in on is are do does how what why can i my me you your we our it for with from this that be have has was not no yes".split(" ");
+function tk(x){return x.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(w){return w.length>2&&STOP.indexOf(w)<0}).map(function(w){return w.replace(/(ing|ed|es|s)$/,"")})}
+FAQ.forEach(function(f){f.qt=tk(f.q);f.at=tk(f.a)});
+function best(v){var t=tk(v),top=null,sc=0;FAQ.forEach(function(f){var s=0;t.forEach(function(w){if(f.qt.indexOf(w)>-1)s+=3;else if(f.at.indexOf(w)>-1)s+=1});if(s>sc){sc=s;top=f}});return sc>=3?top:null}
+var s=document.getElementById("s"),ans=document.getElementById("ans"),chips=document.getElementById("chips");
+function say(f,v){ans.textContent="";var p=document.createElement("div");if(f){p.textContent=f.a;ans.appendChild(p);var q=document.createElement("div");q.className="u";q.textContent=f.q;ans.insertBefore(q,p)}else{p.textContent="I do not have an answer to that yet. Try other words, or use Contact on the home page.";ans.appendChild(p)}}
+s.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();var v=s.value.trim();if(v)say(best(v),v)}});
+["How do I pay?","I cannot see my items","Why was my photo rejected?","How do I become a driver?"].forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c;b.onclick=function(){s.value=c;say(best(c),c);s.dispatchEvent(new Event("input"))};chips.appendChild(b)});
+})();
+</script></body></html>
