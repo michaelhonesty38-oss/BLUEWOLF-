@@ -1,4 +1,4 @@
-# Builds the Blue Wolf Android app (APK) for free on GitHub. Nothing to install on your phone.
+# Builds the Arrival Android app (APK) for free on GitHub. Nothing to install on your phone.
 # Put this file in your repository at:  .github/workflows/build-apk.yml
 # Then: Actions tab > "Build Android APK" > Run workflow. In about 10 minutes the APK appears under Releases.
 name: Build Android APK
@@ -8,6 +8,7 @@ on:
     paths:
       - "app.html"
       - "config.js"
+      - "lang.js"
       - ".github/workflows/build-apk.yml"
 permissions:
   contents: write
@@ -33,6 +34,7 @@ jobs:
           mkdir -p mobile/www
           cp app.html mobile/www/index.html
           cp config.js mobile/www/config.js
+          cp lang.js mobile/www/lang.js || echo "lang.js not found, the app will be English only"
           cp app.html mobile/www/app.html
           cp about.html mobile/www/about.html || true
           cd mobile
@@ -46,6 +48,7 @@ jobs:
               "@capacitor/cli": "^6.2.0",
               "@capacitor/core": "^6.2.0",
               "@capacitor/local-notifications": "^6.1.0",
+              "@capacitor/push-notifications": "^6.0.0",
               "@capacitor-community/background-geolocation": "^1.2.0"
             }
           }
@@ -53,7 +56,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "ng.bluewolf.app",
-            "appName": "Blue Wolf",
+            "appName": "Arrival",
             "webDir": "www",
             "server": { "androidScheme": "https" },
             "android": { "allowMixedContent": false }
@@ -2812,6 +2815,9 @@ jobs:
           npm install --legacy-peer-deps
           npx cap add android
           npx cap sync android
+      - name: Add phone alerts (needs google-services.json in the repository)
+        run: |
+          if [ -f google-services.json ]; then cp google-services.json mobile/android/app/google-services.json && echo "alerts enabled"; else echo "No google-services.json found, the app is built without alerts when closed"; fi
       - name: Add permissions
         working-directory: mobile
         run: |
@@ -2828,6 +2834,7 @@ jobs:
           for f in ["android.hardware.camera", "android.hardware.location.gps"]:
               add += '    <uses-feature android:name="%s" android:required="false" />\n' % f
           s = s.replace("</manifest>", add + "</manifest>")
+          if "largeHeap" not in s: s = s.replace("<application", '<application android:largeHeap="true"', 1)
           open(p, "w", encoding="utf-8").write(s)
           print("manifest patched")
           EOF
@@ -4265,15 +4272,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Name the file
-        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk BlueWolf.apk
+        run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk Arrival.apk
       - uses: actions/upload-artifact@v4
         with:
           name: BlueWolf-apk
-          path: BlueWolf.apk
+          path: Arrival.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: Blue Wolf app (build ${{ github.run_number }})
-          body: Download BlueWolf.apk below and open it on your Android phone.
-          files: BlueWolf.apk
-
+          name: Arrival app (build ${{ github.run_number }})
+          body: Download Arrival.apk below and open it on your Android phone.
+          files: Arrival.apk
