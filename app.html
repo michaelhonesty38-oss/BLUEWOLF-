@@ -546,7 +546,7 @@ body[data-tab="cover"] #d-wallet,body[data-tab="cover"] #d-main{display:none !im
    ============================================================ */
 var ORS_API_KEY = "";
 </script>
-<script>window.BW_BACKEND = window.BW_BACKEND || {}; window.BW_APP = "both"; window.BW_COVER = "pending"; window.BW_PAY = "pending"; window.BW_MAP = "maplibre";</script>
+<script>window.BW_BACKEND = window.BW_BACKEND || {}; (function () { try { var q = new URLSearchParams(location.search).get("design"); if (q) { window.BW_BACKEND = {}; window.BW_DESIGN = q; } } catch (e) {} })(); window.BW_APP = "both"; window.BW_COVER = "pending"; window.BW_PAY = "pending"; window.BW_MAP = "maplibre";</script>
 <script>
 (function () {
   function userTyping() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
@@ -4090,7 +4090,7 @@ var ORS_API_KEY = "";
     syncTracking(); syncActive(); shell();
   }
   function renderPromo() { var box = document.getElementById("promo"); if (box) { box.hidden = true; box.textContent = ""; } }
-  function isShopAcct() { return !!(REST && S.acct && (S.acct.kind === "shop" || (typeof myShop === "function" && myShop()))); }
+  function isShopAcct() { if (window.BW_DESIGN === "shop") return true; return !!(REST && S.acct && (S.acct.kind === "shop" || (typeof myShop === "function" && myShop()))); }
   /* The rules: a driver account can switch between driver and customer. A customer account stays a customer. A shop account is a business account and only manages its shop. */
   function isNativeApp() { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
   var DRIVER_SIGNUP_URL = "https://michaelhonesty38-oss.github.io/BLUEWOLF-/app.html?driver=1";
