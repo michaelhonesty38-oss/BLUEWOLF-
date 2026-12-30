@@ -506,6 +506,18 @@ html[data-theme] #home-tiles .tile{display:grid !important;grid-template-columns
 #bw-recent .rpi{width:42px;height:42px;border-radius:13px;background:var(--ink-3);display:grid;place-items:center;flex:none;color:var(--goldtext)}
 #bw-recent .rpi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #bw-recent{margin-top:14px}
+#r-history{display:none !important}
+#bw-activity{display:none;gap:12px}body[data-tab="activity"] #bw-activity{display:grid}
+.actchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.actchip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--ink-3);color:var(--muted);font-weight:700;white-space:nowrap}
+.actchip.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.actitem{border-bottom:1px solid var(--line);padding:6px 0}.actitem:last-child{border-bottom:0}
+.actrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:6px 0}
+.actrow .rpi{width:42px;height:42px;border-radius:13px;background:var(--ink-3);display:grid;place-items:center;flex:none;color:var(--goldtext)}
+.actrow .rpi svg{width:22px;height:22px}
+.actmain{flex:1;min-width:0;display:grid;gap:2px}.actmain .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actside{display:grid;gap:4px;justify-items:end;flex:none}
+.actdet{display:grid;gap:8px;padding:6px 0 8px 54px}
 @media(max-width:480px){html[data-theme] .homelink{display:none}html[data-theme] .top-in b{font-size:1.3rem}}
 html[data-theme="light"] #r-form .hero svg g[fill="#0a1226"]{fill:#caa75a;opacity:.45}
 html[data-theme] #home-tiles .tile{border:1px solid var(--line);border-radius:16px;background:var(--ink-2);padding:14px 4px 12px;text-align:center;min-height:84px;display:grid;gap:6px;place-items:center;color:var(--text)}
@@ -4106,6 +4118,34 @@ var ORS_API_KEY = "";
     });
     rc.append(card);
   }
+  function drawActivity() {
+    var hist = document.getElementById("r-history"); if (!hist) return;
+    var box = document.getElementById("bw-activity");
+    if (!box) { box = document.createElement("div"); box.id = "bw-activity"; hist.parentNode.insertBefore(box, hist.nextSibling); }
+    var f = SHELL.actF || "all", all = (S.orders || []).filter(mine).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var list = all.filter(function (o) { return f === "all" || (f === "ride" && o.type === "ride") || (f === "delivery" && o.type === "delivery") || (f === "shop" && (o.type === "market" || o.type === "shop")); });
+    box.textContent = "";
+    box.append(h("div", null, h("div", { class: "eyebrow", text: "Your trips and orders" }), h("h2", { text: "Activity" })));
+    var chips = h("div", { class: "actchips" });
+    [["all", "All"], ["ride", "Rides"], ["delivery", "Deliveries"], ["shop", "Shopping"]].forEach(function (c) {
+      chips.append(h("button", { type: "button", class: "actchip" + (f === c[0] ? " on" : ""), onclick: function () { SHELL.actF = c[0]; drawActivity(); } }, c[1]));
+    });
+    box.append(chips);
+    if (!list.length) { box.append(h("div", { class: "card" }, h("p", { class: "small muted", style: "margin:0", text: all.length ? "Nothing here for this filter." : "No trips or orders yet. When you book a ride, send a delivery or order from a shop, it shows here." }))); return; }
+    var card = h("div", { class: "card" });
+    list.forEach(function (o) {
+      var T = TYPES[o.type] || TYPES.ride, det = h("div", { class: "actdet", hidden: true },
+        h("div", { class: "kv" }, h("div", null, h("span", { class: "muted", text: "From" }), h("b", { text: o.pickup || "" })), h("div", null, h("span", { class: "muted", text: "To" }), h("b", { text: o.dropoff || "" }))),
+        h("div", { class: "kv" }, h("div", null, h("span", { class: "muted", text: "Fare" }), h("b", { text: money(o.fare) })), h("div", null, h("span", { class: "muted", text: "Payment" }), h("b", { text: "Bank transfer" }))),
+        o.driverId ? h("p", { class: "small muted", style: "margin:0", text: "Driver " + (o.driverLabel || short(o.driverId)) + (o.vehicle ? " · " + o.vehicle : "") }) : null);
+      var row = h("button", { type: "button", class: "actrow", onclick: function () { det.hidden = !det.hidden; } },
+        h("span", { class: "rpi" }, ico(T.icon)),
+        h("span", { class: "actmain" }, h("b", { text: T.name }), h("span", { class: "small muted", text: (o.pickup || "") + " to " + (o.dropoff || "") }), h("span", { class: "tiny muted", text: ago(o.updatedAt || o.createdAt) })),
+        h("span", { class: "actside" }, h("b", { text: money(o.fare) }), h("span", { class: "pill", text: statusText(o) })));
+      card.append(h("div", { class: "actitem" }, row, det));
+    });
+    box.append(card);
+  }
   function skinHome() {
     var rd = document.getElementById("rider"); if (!rd) return;
     var f = document.getElementById("r-form");
@@ -4124,7 +4164,7 @@ var ORS_API_KEY = "";
       f.parentNode.insertBefore(t, f.nextSibling);
       var rc = document.createElement("div"); rc.id = "bw-recent"; f.parentNode.insertBefore(rc, t);
     }
-    drawRecent();
+    drawRecent(); drawActivity();
     var launch = SHELL.role === "rider" && SHELL.tab === "home" && !(S.form && S.form.mode);
     if (launch) document.body.setAttribute("data-view", "launch"); else document.body.removeAttribute("data-view");
   }
@@ -4134,7 +4174,7 @@ var ORS_API_KEY = "";
     if (r === "shop") return [["home", "Overview", NAVI.home], ["account", "Account", NAVI.user]];
     return [["home", "Home", NAVI.home], ["activity", "Activity", NAVI.act], ["account", "Account", NAVI.user]];
   }
-  function shellSet(t) { SHELL.tab = t; document.body.setAttribute("data-tab", t); shellDraw(); }
+  function shellSet(t) { SHELL.tab = t; document.body.setAttribute("data-tab", t); shellDraw(); skinHome(); }
   function shellDraw() {
     var nav = document.getElementById("bwnav"), box = document.getElementById("bwnav-in"); box.textContent = "";
     shellTabs(SHELL.role).forEach(function (t) {
