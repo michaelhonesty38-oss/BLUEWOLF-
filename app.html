@@ -546,7 +546,7 @@ body[data-tab="cover"] #d-wallet,body[data-tab="cover"] #d-main{display:none !im
    ============================================================ */
 var ORS_API_KEY = "";
 </script>
-<script>window.BW_BACKEND = window.BW_BACKEND || {}; (function () { try { var q = new URLSearchParams(location.search).get("design"); if (q) { window.BW_BACKEND = {}; window.BW_DESIGN = q; } } catch (e) {} })(); window.BW_APP = "both"; window.BW_COVER = "pending"; window.BW_PAY = "pending"; window.BW_MAP = "maplibre";</script>
+<script>window.BW_BACKEND = window.BW_BACKEND || {}; (function () { try { var q = new URLSearchParams(location.search).get("design"); if (q) { window.BW_BACKEND = {}; window.BW_DESIGN = q; if (q !== "classic") { location.replace("arrival-ui.html"); } } } catch (e) {} })(); window.BW_APP = "both"; window.BW_COVER = "pending"; window.BW_PAY = "pending"; window.BW_MAP = "maplibre";</script>
 <script>
 (function () {
   function userTyping() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
