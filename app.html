@@ -499,6 +499,13 @@ html[data-theme] #r-form .hero .in b{font-size:2.3rem;line-height:1}
 html[data-theme] #home-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 html[data-theme] #home-tiles .tile{display:grid !important;grid-template-columns:minmax(0,1fr) !important;grid-auto-flow:row;align-content:center;justify-items:center}
 #bw-trust{margin-top:14px}
+#bw-recent{display:none;gap:8px}body[data-view="launch"] #bw-recent{display:grid}
+#bw-recent .rp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;color:var(--text)}
+#bw-recent .rp:last-child{border-bottom:0}
+#bw-recent .rp>span:last-child{display:grid;gap:2px;min-width:0}
+#bw-recent .rpi{width:42px;height:42px;border-radius:13px;background:var(--ink-3);display:grid;place-items:center;flex:none;color:var(--goldtext)}
+#bw-recent .rpi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bw-recent{margin-top:14px}
 @media(max-width:480px){html[data-theme] .homelink{display:none}html[data-theme] .top-in b{font-size:1.3rem}}
 html[data-theme="light"] #r-form .hero svg g[fill="#0a1226"]{fill:#caa75a;opacity:.45}
 html[data-theme] #home-tiles .tile{border:1px solid var(--line);border-radius:16px;background:var(--ink-2);padding:14px 4px 12px;text-align:center;min-height:84px;display:grid;gap:6px;place-items:center;color:var(--text)}
@@ -4075,6 +4082,30 @@ var ORS_API_KEY = "";
 
   /* ===== ARRIVAL NEXT: prototype skin helpers (home greeting, hero art, trust row) ===== */
   function skyline(c){c=c||'#f2b632';return '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".0"/><stop offset="1" stop-color="'+c+'" stop-opacity=".35"/></linearGradient></defs><circle cx="318" cy="52" r="26" fill="'+c+'" opacity=".85"/><g fill="#0a1226" opacity=".9"><rect x="10" y="110" width="34" height="90"/><rect x="48" y="90" width="28" height="110"/><rect x="82" y="124" width="40" height="76"/><rect x="128" y="76" width="30" height="124"/><rect x="164" y="112" width="44" height="88"/><rect x="214" y="96" width="26" height="104"/><rect x="246" y="130" width="46" height="70"/><rect x="298" y="104" width="30" height="96"/><rect x="334" y="120" width="56" height="80"/></g><g fill="'+c+'" opacity=".7"><rect x="54" y="100" width="4" height="5"/><rect x="62" y="112" width="4" height="5"/><rect x="134" y="90" width="4" height="5"/><rect x="144" y="104" width="4" height="5"/><rect x="220" y="110" width="4" height="5"/><rect x="304" y="118" width="4" height="5"/></g><rect y="168" width="400" height="32" fill="url(#sg)"/><path d="M0 186h400" stroke="'+c+'" stroke-width="2" stroke-dasharray="14 12" opacity=".8"/></svg>'}
+  function rpIcon(n) {
+    var e = h("span", { class: "rpi" });
+    e.innerHTML = n === "clock" ? NAVI.act : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+    return e;
+  }
+  function drawRecent() {
+    var rc = document.getElementById("bw-recent"); if (!rc) return;
+    var seen = {}, list = [];
+    (S.orders || []).filter(function (o) { return mine(o) && o.dropoff && validLoc({ lat: o.dLat, lng: o.dLng }); }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).forEach(function (o) {
+      var k = String(o.dropoff).toLowerCase(); if (seen[k] || list.length >= 3) return; seen[k] = 1; list.push(o);
+    });
+    rc.textContent = "";
+    rc.append(h("h3", { text: "Recent places" }));
+    var card = h("div", { class: "card" });
+    if (!list.length) card.append(h("div", { class: "rp" }, rpIcon("clock"), h("span", null, h("b", { text: "No recent places yet" }), h("span", { class: "small muted", text: "Places you send rides and deliveries to will appear here." }))));
+    list.forEach(function (o) {
+      card.append(h("button", { type: "button", class: "rp", onclick: function () {
+        var t = document.getElementById("tile-ride"); if (t) t.click();
+        S.pins.drop = { lat: o.dLat, lng: o.dLng }; S.pins.route = null; var di = document.getElementById("f-drop"); if (di) di.value = o.dropoff;
+        refreshPins(true);
+      } }, rpIcon("pin"), h("span", null, h("b", { text: o.dropoff }), h("span", { class: "small muted", text: "Tap to ride here again" }))));
+    });
+    rc.append(card);
+  }
   function skinHome() {
     var rd = document.getElementById("rider"); if (!rd) return;
     var f = document.getElementById("r-form");
@@ -4091,7 +4122,9 @@ var ORS_API_KEY = "";
       var t = document.createElement("div"); t.id = "bw-trust";
       t.innerHTML = "<div>Safety<b>Photo proof</b></div><div>Payment<b>Escrow</b></div><div>Pay by<b>Bank transfer</b></div>";
       f.parentNode.insertBefore(t, f.nextSibling);
+      var rc = document.createElement("div"); rc.id = "bw-recent"; f.parentNode.insertBefore(rc, t);
     }
+    drawRecent();
     var launch = SHELL.role === "rider" && SHELL.tab === "home" && !(S.form && S.form.mode);
     if (launch) document.body.setAttribute("data-view", "launch"); else document.body.removeAttribute("data-view");
   }
