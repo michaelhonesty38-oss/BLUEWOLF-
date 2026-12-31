@@ -505,6 +505,19 @@ html[data-theme] #home-tiles .tile{display:grid !important;grid-template-columns
 #bw-recent .rp>span:last-child{display:grid;gap:2px;min-width:0}
 #bw-recent .rpi{width:42px;height:42px;border-radius:13px;background:var(--ink-3);display:grid;place-items:center;flex:none;color:var(--goldtext)}
 #bw-recent .rpi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#bw-profile{display:none;gap:12px}body[data-tab="account"] #bw-profile{display:grid}
+body[data-tab="account"] #r-active,body[data-tab="account"] #r-form,body[data-tab="account"] #r-shop,body[data-tab="account"] #r-history,body[data-tab="account"] #bw-activity,body[data-tab="account"] #d-wallet,body[data-tab="account"] #d-cover,body[data-tab="account"] #d-plan,body[data-tab="account"] #d-main{display:none !important}
+.pfstack{display:grid;gap:10px}.pfrow{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--line)}.pfrow:last-child{border-bottom:0}
+.pfl{display:grid;gap:4px}.pfl input{min-height:48px}
+.pfav{width:56px;height:56px;border-radius:50%;background:linear-gradient(145deg,#f2b632,#a77a2b) center/cover;display:grid;place-items:center;color:#241900;font:900 22px var(--display);flex:none}
+.pfname{font-size:1.1rem}
+.swrow{display:flex;flex-wrap:wrap;gap:10px}.swatch{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;padding:0;position:relative;overflow:hidden;color:var(--text);font-size:20px}
+.swatch.on{border:3px solid var(--gold)}.swatch.custom{border-style:dashed}.swatch.custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.pfgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pfslot{min-height:112px;border:1px dashed var(--line);border-radius:14px;background:var(--ink-3) center/cover no-repeat;position:relative;overflow:hidden;display:grid;align-items:end;padding:0;color:var(--text);text-align:center}
+.pfslot.has{border:1px solid var(--gold)}.pfcap{display:grid;gap:2px;padding:8px;background:rgba(0,0,0,.55);color:#fff;width:100%}
+.pfslot:not(.has) .pfcap{background:transparent;color:var(--text);align-self:center}
 #bw-recent{margin-top:14px}
 #r-history{display:none !important}
 #bw-activity{display:none;gap:12px}body[data-tab="activity"] #bw-activity{display:grid}
@@ -969,7 +982,7 @@ var ORS_API_KEY = "";
   function publishCard() {
     if (!REST || !AUTH || !AUTH.uid || !S.acct || S.acct.driverStatus !== "approved" || !S.acct.driver) return;
     var d = S.acct.driver, c = { n: firstName(S.acct.name).slice(0, 30), tier: String(d.tier || "car").slice(0, 12), vehicle: String(d.vehicle || "").slice(0, 60), plate: String(d.plate || "").slice(0, 20), t: Date.now() };
-    if (S.acct.photo) c.photo = S.acct.photo; if (d.vehiclePhoto) c.vphoto = d.vehiclePhoto;
+    if (S.acct.photo) c.photo = S.acct.photo; if (d.vehiclePhoto) c.vphoto = d.vehiclePhoto; if (d.colourHex) { c.chex = String(d.colourHex).slice(0, 7); c.cname = String(d.colourName || "").slice(0, 20); }
     call("/driverCards/" + AUTH.uid, "PUT", c).catch(function () {});
   }
   var DCARD = {};
@@ -4118,6 +4131,113 @@ var ORS_API_KEY = "";
     });
     rc.append(card);
   }
+
+  /* ===== ARRIVAL NEXT: Profile page (view, Edit profile, vehicle colour and photos) ===== */
+  var PSLOT = {
+    bike: [["front", "Front", "Whole vehicle, from the front"], ["left", "Side", "Whole vehicle, from the side"]],
+    car: [["front", "Front", "Whole vehicle, from the front corner"], ["back", "Back", "Whole vehicle, from the back corner"], ["left", "Left side", "Full side, nothing cut off"], ["right", "Right side", "Full side, nothing cut off"], ["infront", "Inside front", "Dashboard and front seats"], ["inback", "Inside back", "Back seats and boot"]],
+    haulage: [["front", "Front", "Whole vehicle, from the front corner"], ["back", "Back", "Whole vehicle, from the back corner"], ["left", "Left side", "Full side, nothing cut off"], ["right", "Right side", "Full side, nothing cut off"], ["cab", "Inside the cab", "Dashboard and seats"], ["load", "Load area", "Empty load area or cargo bed"]]
+  };
+  PSLOT.van = PSLOT.car; PSLOT.bus = PSLOT.car;
+  var PSW = [["#ffffff", "White"], ["#111111", "Black"], ["#c8ccd4", "Silver"], ["#6b7280", "Grey"], ["#c62828", "Red"], ["#1e55c8", "Blue"], ["#1f8a4c", "Green"], ["#f2c200", "Yellow"], ["#ef7d00", "Orange"], ["#6d4c2f", "Brown"]];
+  var PF = { edit: false, pp: null, ppLoaded: false, docs: null, draft: {}, busy: false };
+  function pfTier() { var d = (S.acct && S.acct.driver) || {}; return VEH[d.tier] ? d.tier : "car"; }
+  function pfLoad() {
+    if (!REST || !AUTH || PF.ppLoaded) return; PF.ppLoaded = true;
+    var d = S.acct && S.acct.driverStatus && S.acct.driverStatus !== "none";
+    if (d) {
+      call("/driverPhotos/" + AUTH.uid, "GET").then(function (x) { PF.pp = x || {}; drawProfile(); }).catch(function () { PF.pp = {}; });
+      call("/driverDocs/" + AUTH.uid, "GET").then(function (x) { PF.docs = x || {}; drawProfile(); }).catch(function () { PF.docs = null; });
+    }
+  }
+  function pfRow(label, val) { return h("div", { class: "pfrow" }, h("span", { class: "tiny muted", text: label }), h("b", { text: val || "Not added yet" })); }
+  function pfInput(label, key, val, ph, max) {
+    var inp = h("input", { type: "text", value: val || "", placeholder: ph || "", maxlength: String(max || 60), autocomplete: "off", oninput: function () { PF.draft[key] = inp.value; } });
+    return h("label", { class: "pfl" }, h("span", { class: "tiny muted", text: label }), inp);
+  }
+  function pfPickPhoto(slot) {
+    var fi = h("input", { type: "file", accept: "image/*", style: "display:none" }); document.body.append(fi);
+    fi.onchange = function () {
+      var f = fi.files && fi.files[0]; fi.remove(); if (!f) return;
+      shrinkImage(f, 640, 0.5).then(function (d) { PF.pp = PF.pp || {}; PF.draft.pp = PF.draft.pp || {}; PF.draft.pp[slot] = d; PF.pp[slot] = d; drawProfile(); }).catch(function () { notify("That photo could not be read. Try another."); });
+    };
+    fi.click();
+  }
+  function drawProfile() {
+    var rootEl = document.getElementById("bw-profile");
+    if (!rootEl) { rootEl = document.createElement("section"); rootEl.id = "bw-profile"; var dv = document.getElementById("driver"); dv.parentNode.insertBefore(rootEl, dv.nextSibling); }
+    rootEl.textContent = "";
+    if (!S.acct && REST) { rootEl.append(h("div", { class: "card" }, h("p", { class: "small muted", style: "margin:0", text: "Log in to see your profile." }))); return; }
+    pfLoad();
+    var a = S.acct || { name: "Demo customer" }, role = SHELL.role, isD = role === "driver" || (S.acct && S.acct.driverStatus && S.acct.driverStatus !== "none" && role !== "shop");
+    var dr = (a.driver) || {}, ed = PF.edit, tier = pfTier();
+    var avatar = h("span", { class: "pfav", style: a.photo ? "background-image:url(" + a.photo + ")" : "" }, a.photo ? "" : (String(a.name || "?").trim().charAt(0) || "?").toUpperCase());
+    var statusTxt = role === "shop" ? "Shop partner" : isD ? (a.driverStatus === "approved" ? "Driver · approved" : a.driverStatus === "pending" ? "Driver · pending approval" : "Driver") : "Customer";
+    var head = h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "row", style: "gap:12px" }, avatar, h("div", null, h("b", { class: "pfname", text: a.name || "Your profile" }), h("div", { class: "tiny muted", text: statusTxt }))), h("button", { type: "button", class: "hbtn", "aria-label": "Settings", onclick: function () { openSettings(); } }, "\u2699")),
+      h("button", { type: "button", class: "btn " + (ed ? "" : "ghost"), style: "margin-top:12px", disabled: PF.busy, onclick: function () { if (!ed) { PF.edit = true; PF.draft = {}; drawProfile(); } else pfSave(); } }, ed ? (PF.busy ? "Saving..." : "Save changes") : "Edit profile"));
+    if (ed) head.append(h("button", { type: "button", class: "btn ghost", style: "margin-top:8px", onclick: function () { PF.edit = false; PF.draft = {}; PF.ppLoaded = false; PF.pp = null; drawProfile(); } }, "Cancel"));
+    rootEl.append(h("div", null, h("div", { class: "eyebrow", text: "Your account" }), h("h2", { text: "Profile" })), head);
+    /* details */
+    var det = h("div", { class: "card pfstack" }, h("h3", { text: "Your details" }));
+    if (ed) { det.append(pfInput("Full name", "name", a.name, "Your name", 60)); det.append(pfPickBtn("Change profile photo", "avatar")); } else det.append(pfRow("Full name", a.name));
+    det.append(pfRow("Phone number (your login)", a.phone || ""));
+    rootEl.append(det);
+    if (isD) {
+      var cur = PF.draft.hex || dr.colourHex || "";
+      var veh = h("div", { class: "card pfstack" }, h("h3", { text: "Your vehicle" }), pfRow("Vehicle type", VEH[tier] || "Car"));
+      if (ed) { veh.append(pfInput("Make, model", "vehicle", dr.vehicle, "e.g. Toyota Corolla", 60)); veh.append(pfInput("Plate number", "plate", dr.plate, "e.g. ABC-123XY", 20));
+        var sw = h("div", { class: "swrow" });
+        PSW.forEach(function (c) { sw.append(h("button", { type: "button", class: "swatch" + (cur === c[0] ? " on" : ""), style: "background:" + c[0], "aria-label": c[1], onclick: function () { PF.draft.hex = c[0]; PF.draft.cname = c[1]; drawProfile(); } })); });
+        var ci = h("input", { type: "color", value: cur || "#c8ccd4", "aria-label": "Custom colour", oninput: function () { PF.draft.hex = ci.value; PF.draft.cname = "Custom"; }, onchange: function () { drawProfile(); } });
+        sw.append(h("label", { class: "swatch custom" }, "+", ci));
+        veh.append(h("div", { class: "tiny muted", text: "Vehicle colour. Customers see this exact colour on the map." }), sw);
+      } else { veh.append(pfRow("Make, model", dr.vehicle), pfRow("Plate number", dr.plate)); veh.append(h("div", { class: "pfrow" }, h("span", { class: "tiny muted", text: "Colour" }), h("span", { class: "row", style: "gap:8px;justify-content:flex-start" }, dr.colourHex ? h("i", { class: "swatch on", style: "background:" + dr.colourHex + ";width:22px;height:22px;min-height:0" }) : null, h("b", { text: dr.colourHex ? (dr.colourName || "Set") : "Not added yet" })))); }
+      veh.append(h("p", { class: "tiny muted", style: "margin:0", text: "To change your vehicle type, message support. It changes the fares and areas you can work in." }));
+      rootEl.append(veh);
+      var slots = PSLOT[tier] || PSLOT.car, have = slots.filter(function (x) { return PF.pp && PF.pp[x[0]]; }).length;
+      var ph = h("div", { class: "card pfstack" }, h("div", { class: "row between" }, h("h3", { text: "Vehicle photos" }), h("span", { class: "pill " + (have === slots.length ? "on" : ""), text: have + " of " + slots.length })));
+      ph.append(h("p", { class: "small muted", style: "margin:0", text: slots.length === 2 ? "A clear photo of the front and the side of your vehicle." : "A clear photo of every side and the inside of your vehicle." }));
+      var grid = h("div", { class: "pfgrid" });
+      slots.forEach(function (x) {
+        var img = PF.pp && PF.pp[x[0]], el = h(ed ? "button" : "div", { class: "pfslot" + (img ? " has" : ""), type: ed ? "button" : undefined, style: img ? "background-image:url(" + img + ")" : "", onclick: ed ? function () { pfPickPhoto(x[0]); } : null },
+          h("span", { class: "pfcap" }, h("b", { text: x[1] }), h("span", { class: "tiny", text: img ? (ed ? "Tap to retake" : "Added") : (ed ? x[2] : "Missing") })));
+        grid.append(el);
+      });
+      ph.append(grid); rootEl.append(ph);
+      var dd = PF.docs || {}, priv = h("div", { class: "card pfstack" }, h("h3", { text: "Private documents and numbers" }),
+        h("p", { class: "small", style: "margin:0;color:var(--goldtext)", text: "Private. Only Arrival admin can see these. They are never shown to customers, shops or other drivers." }));
+      [["National ID number (NIN)", dd.nin], ["Driver's licence", dr.licence], ["Vehicle registration / chassis number", dd.vin]].forEach(function (x) { priv.append(h("div", { class: "pfrow" }, h("span", { class: "tiny muted", text: x[0] }), h("b", { text: x[1] ? "\u2022\u2022\u2022\u2022 " + String(x[1]).slice(-3) + " \u00b7 saved" : (PF.docs === null && REST ? "Saved with your application" : "Not added yet") }))); });
+      rootEl.append(priv);
+      rootEl.append(h("div", { class: "card pfstack" }, h("h3", { text: "What customers see" }), h("p", { class: "small muted", style: "margin:0", text: firstName(a.name) + " \u00b7 " + (dr.colourName || "") + " " + (dr.vehicle || "your vehicle") + " \u00b7 " + (dr.plate ? "plate " + dr.plate + " (shown during their trip)" : "plate not added") }), h("p", { class: "tiny muted", style: "margin:0", text: "Never shown: your NIN, licence number, registration number, bank account and phone number." })));
+    } else if (role === "shop") {
+      rootEl.append(h("div", { class: "card pfstack" }, h("h3", { text: "Your shop" }), h("p", { class: "small muted", style: "margin:0", text: "Shop details, products and photos are managed on the Overview tab. Owner ID details are private and only Arrival admin can see them." })));
+    }
+    rootEl.append(h("div", { class: "card pfstack" }, h("b", { text: "Account type" }), h("p", { class: "small muted", style: "margin:0", text: role === "rider" ? "Only customers can change account type, and it is done on the Arrival website, where you give the extra details we need." : "Driver and shop accounts cannot be switched inside the app." }),
+      role === "rider" ? h("a", { class: "btn ghost", href: "index.html#join", style: "text-decoration:none" }, "Become a driver or shop partner") : null));
+  }
+  function pfPickBtn(label, slot) {
+    return h("button", { type: "button", class: "btn ghost", onclick: function () {
+      var fi = h("input", { type: "file", accept: "image/*", style: "display:none" }); document.body.append(fi);
+      fi.onchange = function () { var f = fi.files && fi.files[0]; fi.remove(); if (!f) return; shrinkImage(f, 220, 0.6).then(function (d) { PF.draft.photo = d; if (S.acct) S.acct.photo = d; drawProfile(); }).catch(function () { notify("That photo could not be read."); }); };
+      fi.click();
+    } }, label);
+  }
+  function pfSave() {
+    if (!REST || !AUTH) { PF.edit = false; notify("Profile saved (demo)"); drawProfile(); return; }
+    var d = PF.draft, tasks = [], a = S.acct || {}, patch = {};
+    if (d.name != null && String(d.name).trim()) patch.name = String(d.name).trim().slice(0, 60);
+    if (d.photo) patch.photo = d.photo;
+    var drv = Object.assign({}, a.driver || {}), dchg = false;
+    if (d.vehicle != null) { drv.vehicle = String(d.vehicle).trim().slice(0, 60); dchg = true; }
+    if (d.plate != null) { drv.plate = String(d.plate).trim().toUpperCase().slice(0, 20); dchg = true; }
+    if (d.hex) { drv.colourHex = d.hex; drv.colourName = d.cname || "Custom"; dchg = true; }
+    if (dchg && a.driver) patch.driver = drv;
+    PF.busy = true; drawProfile();
+    if (Object.keys(patch).length) tasks.push(call("/users/" + AUTH.uid, "PATCH", patch));
+    if (d.pp) Object.keys(d.pp).forEach(function (k) { tasks.push(call("/driverPhotos/" + AUTH.uid + "/" + k, "PUT", d.pp[k])); });
+    Promise.all(tasks).then(function () { return loadAcct(); }).then(function () { PF.busy = false; PF.edit = false; PF.draft = {}; notify("Profile saved."); try { publishCard(); } catch (e) {} drawProfile(); })
+      .catch(function (e) { PF.busy = false; notify(failText(e)); drawProfile(); });
+  }
   function drawActivity() {
     var hist = document.getElementById("r-history"); if (!hist) return;
     var box = document.getElementById("bw-activity");
@@ -4164,7 +4284,7 @@ var ORS_API_KEY = "";
       f.parentNode.insertBefore(t, f.nextSibling);
       var rc = document.createElement("div"); rc.id = "bw-recent"; f.parentNode.insertBefore(rc, t);
     }
-    drawRecent(); drawActivity();
+    drawRecent(); drawActivity(); drawProfile();
     var launch = SHELL.role === "rider" && SHELL.tab === "home" && !(S.form && S.form.mode);
     if (launch) document.body.setAttribute("data-view", "launch"); else document.body.removeAttribute("data-view");
   }
@@ -4178,7 +4298,7 @@ var ORS_API_KEY = "";
   function shellDraw() {
     var nav = document.getElementById("bwnav"), box = document.getElementById("bwnav-in"); box.textContent = "";
     shellTabs(SHELL.role).forEach(function (t) {
-      var b = h("button", { type: "button", "aria-current": String(t[0] === SHELL.tab), onclick: function () { if (t[0] === "account") { openSettings(); return; } window.scrollTo(0, 0); shellSet(t[0]); } });
+      var b = h("button", { type: "button", "aria-current": String(t[0] === SHELL.tab), onclick: function () { window.scrollTo(0, 0); shellSet(t[0]); } });
       b.innerHTML = t[2] + "<span>" + t[1] + "</span>"; box.append(b);
     });
     nav.hidden = false; document.body.classList.add("hasnav");
