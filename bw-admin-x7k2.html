@@ -361,11 +361,13 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
   }
 
   /* ---------- Setup: insurance prices, drivers' monthly cover, payment and API connections ---------- */
-  var TK = ["bike", "car", "van", "bus", "haulage"], TDEF = {
+  var TK = ["bike", "keke", "car", "van", "bus", "pickup", "haulage"], TDEF = {
     bike: { name: "Dispatch Bike", premium: 3000, avgFare: 2500, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
+    keke: { name: "Tricycle (keke)", premium: 6000, avgFare: 3500, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     car: { name: "Sedan / Car", premium: 12000, avgFare: 8000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     van: { name: "Van / Sienna (up to 7 seats)", premium: 20000, avgFare: 15000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     bus: { name: "Bus / Hiace (up to 18 seats)", premium: 35000, avgFare: 30000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
+    pickup: { name: "Pickup truck", premium: 25000, avgFare: 25000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     haulage: { name: "Haulage / Trailer", premium: 75000, avgFare: 180000, commissionPct: 20, multiplier: 2, tripsOverride: 0 } };
   function nn(v, d, lo, hi) { v = Number(v); return isFinite(v) && v >= lo && v <= hi ? v : d; }
   function tiersNow() {
@@ -552,11 +554,11 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
       } }, "Save bank details"));
   }
   /* ---------- Fares: the numbers the app uses to work out every price ---------- */
-  var VK = ["bike", "car", "van", "bus", "haulage"], VN = { bike: "Motorbike", car: "Car", van: "Van (up to 7 people)", bus: "Bus (up to 18 people)", haulage: "Truck" };
-  var FARE_DEF = { vehicles: { bike: { enabled: true, baseFare: 500, perKm: 170, minFare: 800 }, car: { enabled: true, baseFare: 800, perKm: 250, minFare: 1500 }, van: { enabled: false, baseFare: 1500, perKm: 350, minFare: 3000 }, bus: { enabled: false, baseFare: 2500, perKm: 500, minFare: 5000 }, haulage: { enabled: true, baseFare: 3000, perKm: 600, minFare: 5000 } }, roundTo: 50, errandFee: 600, marketFee: 0, boostPct: 0, sizeExtra: { small: 0, medium: 500, large: 1500 } };
+  var VK = ["bike", "keke", "car", "van", "bus", "pickup", "haulage"], VN = { bike: "Motorbike", keke: "Tricycle (keke)", pickup: "Pickup truck", car: "Car", van: "Van (up to 7 people)", bus: "Bus (up to 18 people)", haulage: "Truck" };
+  var FARE_DEF = { vehicles: { bike: { enabled: true, baseFare: 500, perKm: 170, minFare: 800 }, keke: { enabled: false, baseFare: 600, perKm: 200, minFare: 1000 }, car: { enabled: true, baseFare: 800, perKm: 250, minFare: 1500 }, pickup: { enabled: false, baseFare: 2000, perKm: 450, minFare: 4000 }, van: { enabled: false, baseFare: 1500, perKm: 350, minFare: 3000 }, bus: { enabled: false, baseFare: 2500, perKm: 500, minFare: 5000 }, haulage: { enabled: true, baseFare: 3000, perKm: 600, minFare: 5000 } }, roundTo: 50, errandFee: 600, marketFee: 0, boostPct: 0, sizeExtra: { small: 0, medium: 500, large: 1500 } };
   function fareNow() {
     var c = D.fares || {}, se = c.sizeExtra || {}, d = FARE_DEF, cv = c.vehicles || {}, n = function (v, x) { v = Number(v); return isFinite(v) && v >= 0 ? v : x; }, out = { vehicles: {} };
-    VK.forEach(function (k) { var x = cv[k] || (k === "bike" && c.baseFare != null ? c : {}), dd = d.vehicles[k]; out.vehicles[k] = { enabled: cv[k] ? cv[k].enabled !== false : (k !== "van" && k !== "bus"), baseFare: n(x.baseFare, dd.baseFare), perKm: n(x.perKm, dd.perKm), minFare: n(x.minFare, dd.minFare) }; });
+    VK.forEach(function (k) { var x = cv[k] || (k === "bike" && c.baseFare != null ? c : {}), dd = d.vehicles[k]; out.vehicles[k] = { enabled: cv[k] ? cv[k].enabled !== false : (k !== "van" && k !== "bus" && k !== "keke" && k !== "pickup"), baseFare: n(x.baseFare, dd.baseFare), perKm: n(x.perKm, dd.perKm), minFare: n(x.minFare, dd.minFare) }; });
     out.roundTo = [10, 50, 100].indexOf(Number(c.roundTo)) > -1 ? Number(c.roundTo) : 50; out.errandFee = n(c.errandFee, d.errandFee); out.marketFee = n(c.marketFee, d.marketFee); out.boostPct = n(c.boostPct, 0);
     out.sizeExtra = { small: n(se.small, d.sizeExtra.small), medium: n(se.medium, d.sizeExtra.medium), large: n(se.large, d.sizeExtra.large) };
     return out;
@@ -857,7 +859,7 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
         n.flagged ? h("span", { class: "pill bad", text: "flagged" }) : null,
         null)),
       (u.photo || dr.vehiclePhoto) ? h("div", { class: "row", style: "gap:10px" }, u.photo ? h("img", { src: u.photo, alt: "Profile photo", style: "width:56px;height:56px;border-radius:50%;object-fit:cover" }) : null, dr.vehiclePhoto ? h("img", { src: dr.vehiclePhoto, alt: "Vehicle photo", style: "height:56px;border-radius:10px;object-fit:cover" }) : null) : null,
-      h("div", { class: "kv" }, h("div", null, h("span", { text: "Phone  " }), u.phone), u.driver ? h("div", null, h("span", { text: "Vehicle  " }), (dr.vehicle || "") + "  " + (dr.plate || "") + (dr.tier ? "  (" + ({ bike: "bike", car: "car", van: "van", bus: "bus", haulage: "haulage" }[dr.tier] || "") + ")" : "")) : null,
+      h("div", { class: "kv" }, h("div", null, h("span", { text: "Phone  " }), u.phone), u.driver ? h("div", null, h("span", { text: "Vehicle  " }), (dr.vehicle || "") + "  " + (dr.plate || "") + (dr.tier ? "  (" + ({ bike: "bike", keke: "tricycle", car: "car", van: "van", bus: "bus", pickup: "pickup", haulage: "haulage" }[dr.tier] || "") + ")" : "")) : null,
         u.driver ? h("div", null, h("span", { text: "Licence  " }), dr.licence || "") : null,
         h("div", null, h("span", { text: "Joined  " }), ago(u.createdAt)), h("div", null, h("span", { text: "Activity  " }), c.rider + " orders placed, " + c.cancelled + " cancelled, " + c.drove + " jobs driven"),
         n.note ? h("div", { class: "pre" }, h("span", { text: "Note  " }), n.note) : null),
@@ -866,10 +868,23 @@ textarea { width: 100%; min-height: 70px; background: var(--ink-3); border: 1px 
         confirmBtn("Delete account", "danger", function () { act(removeAccount(u)); }, "del" + u.uid),
         n.flagged ? h("button", { type: "button", class: "btn ghost", onclick: function () { act(call("/adminNotes/" + u.uid, "PUT", { flagged: false, note: n.note || "", at: Date.now() })); } }, "Clear flag")
           : h("button", { type: "button", class: "btn ghost", onclick: function () { var t = prompt ? "" : ""; flagUser(u); } }, "Flag")));
-    if (opts && opts.drivers && (u.driverStatus === "approved" || u.driverStatus === "pending")) card.insertBefore(docsBox(u, "owner"), card.lastChild); card.insertBefore(trackerBox(u), card.lastChild);
+    if (opts && opts.drivers && (u.driverStatus === "approved" || u.driverStatus === "pending")) card.insertBefore(docsBox(u, "owner"), card.lastChild); card.insertBefore(vehiclePhotosBox(u), card.lastChild); card.insertBefore(trackerBox(u), card.lastChild);
     return card;
   }
 
+  function vehiclePhotosBox(u) {
+    var dr = u.driver || {}, box = h("div", { class: "card", style: "margin:8px 0" }), out = h("div", { class: "row", style: "gap:8px;flex-wrap:wrap" });
+    if (dr.colourHex) box.append(h("div", { class: "row", style: "gap:8px" }, h("i", { style: "display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid #888;background:" + dr.colourHex }), h("span", { class: "small", text: "Vehicle colour: " + (dr.colourName || dr.colourHex) })));
+    var btn = h("button", { type: "button", class: "btn ghost", onclick: function () {
+      btn.disabled = true; btn.textContent = "Loading...";
+      call("/driverPhotos/" + u.uid, "GET").then(function (p) {
+        btn.remove(); p = p || {}; var ks = Object.keys(p);
+        if (!ks.length) { out.append(h("span", { class: "small muted", text: "No vehicle photos added yet." })); return; }
+        ks.forEach(function (k) { out.append(h("div", { style: "text-align:center" }, h("img", { src: p[k], alt: k, style: "width:130px;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in", onclick: function () { window.open(p[k]); } }), h("div", { class: "small muted", text: k }))); });
+      }).catch(function () { btn.disabled = false; btn.textContent = "Show vehicle photos"; });
+    } }, "Show vehicle photos");
+    box.append(btn, out); return box;
+  }
   function docsBox(u, who) {
     var out = h("div", { class: "list", id: "docs-" + u.uid }), btn = h("button", { type: "button", class: "btn ghost", onclick: function () {
       btn.disabled = true; btn.textContent = "Loading...";

@@ -642,12 +642,14 @@ var ORS_API_KEY = "";
   };
   /* ---------- Insurance master switch. In the live apps it comes from the database (config/insurance), set by the admin page.
      When it is off, NOTHING about insurance is shown and no cover fee is taken. Default is off until the setting has loaded. ---------- */
-  var TIER_KEYS = ["bike", "car", "van", "bus", "haulage"];
+  var TIER_KEYS = ["bike", "keke", "car", "van", "bus", "pickup", "haulage"];
   var DEFAULT_TIERS = {
     bike: { name: "Dispatch Bike", premium: 3000, avgFare: 2500, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
+    keke: { name: "Tricycle (keke)", premium: 6000, avgFare: 3500, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     car: { name: "Sedan / Car", premium: 12000, avgFare: 8000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     van: { name: "Van / Sienna (up to 7 seats)", premium: 20000, avgFare: 15000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     bus: { name: "Bus / Hiace (up to 18 seats)", premium: 35000, avgFare: 30000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
+    pickup: { name: "Pickup truck", premium: 25000, avgFare: 25000, commissionPct: 20, multiplier: 2, tripsOverride: 0 },
     haulage: { name: "Haulage / Trailer", premium: 75000, avgFare: 180000, commissionPct: 20, multiplier: 2, tripsOverride: 0 }
   };
   var INS = { on: false, live: false, demo: true, partners: [], unlockBy: "trips", tiers: JSON.parse(JSON.stringify(DEFAULT_TIERS)) };
@@ -677,7 +679,7 @@ var ORS_API_KEY = "";
   function tierCalc(t) { var target = t.multiplier * t.premium, trips = PLANS.trips > 0 ? PLANS.trips : t.tripsOverride > 0 ? t.tripsOverride : Math.ceil(target / (t.avgFare * t.commissionPct / 100)); return { target: target, trips: trips }; }
   function periodKey(ts) { var d = new Date(ts || Date.now()); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2); }
   function myTierKey() { var k = typeof REST !== "undefined" && REST ? (S.acct && S.acct.driver && S.acct.driver.tier) : S.profile && S.profile.tier; return INS.tiers[k] ? k : "car"; }
-  var RANK = { bike: 0, car: 1, van: 2, bus: 2, haulage: 3 };
+  var RANK = { bike: 0, keke: 1, car: 1, pickup: 2, van: 2, bus: 2, haulage: 3 };
   /* A shop order is taken by any driver whose vehicle can carry it: a car or truck can take a small order, a bike cannot take a big one. */
   function laneOf(o) { return o.vType === "haulage" ? "haulage" : (o.type === "ride" ? "ride" : "delivery"); }
   var LANE_NAME = { ride: "Rides", delivery: "Deliveries", haulage: "Haulage" };
@@ -740,13 +742,13 @@ var ORS_API_KEY = "";
     return Math.round(hr / 24) + " d ago";
   }
   /* Fares: worked out from the distance with the rates for the chosen vehicle. The admin sets every number (admin page > Setup > Fares). */
-  var VEH = { bike: "Bike", car: "Car", van: "Van", bus: "Bus", haulage: "Truck" };
-  var VEH_LONG = { bike: "Motorbikes", car: "Cars", van: "Vans", bus: "Buses", haulage: "Trucks" };
-  var CAP = { bike: 1, car: 4, van: 7, bus: 18 }, MAXPAX = 18;
+  var VEH = { bike: "Bike", keke: "Tricycle", car: "Car", van: "Van", bus: "Bus", pickup: "Pickup", haulage: "Truck" };
+  var VEH_LONG = { bike: "Motorbikes", keke: "Tricycles", car: "Cars", van: "Vans", bus: "Buses", pickup: "Pickups", haulage: "Trucks" };
+  var CAP = { bike: 1, keke: 3, car: 4, van: 7, bus: 18 }, MAXPAX = 18;
   function paxOf(o) { var n = Math.round(Number(o && o.pax)); return n > 0 && n <= 40 ? n : 1; }
-  CONFIG.vehicles = { bike: { enabled: true, baseFare: 500, perKm: 170, minFare: 800 }, car: { enabled: true, baseFare: 800, perKm: 250, minFare: 1500 }, van: { enabled: true, baseFare: 1500, perKm: 350, minFare: 3000 }, bus: { enabled: true, baseFare: 2500, perKm: 500, minFare: 5000 }, haulage: { enabled: true, baseFare: 3000, perKm: 600, minFare: 5000 } };
+  CONFIG.vehicles = { bike: { enabled: true, baseFare: 500, perKm: 170, minFare: 800 }, keke: { enabled: false, baseFare: 600, perKm: 200, minFare: 1000 }, car: { enabled: true, baseFare: 800, perKm: 250, minFare: 1500 }, pickup: { enabled: false, baseFare: 2000, perKm: 450, minFare: 4000 }, van: { enabled: true, baseFare: 1500, perKm: 350, minFare: 3000 }, bus: { enabled: true, baseFare: 2500, perKm: 500, minFare: 5000 }, haulage: { enabled: true, baseFare: 3000, perKm: 600, minFare: 5000 } };
   CONFIG.zones = [];
-  function vehiclesFor(type, pax) { return (type === "ride" ? ["bike", "car", "van", "bus"].filter(function (k) { return CAP[k] >= (pax || 1) && ((k !== "van" && k !== "bus") || (pax || 1) > 4); }) : ["bike", "car", "haulage"]).filter(function (k) { return CONFIG.vehicles[k] && CONFIG.vehicles[k].enabled !== false; }); }
+  function vehiclesFor(type, pax) { return (type === "ride" ? ["bike", "keke", "car", "van", "bus"].filter(function (k) { return CAP[k] >= (pax || 1) && ((k !== "van" && k !== "bus") || (pax || 1) > 4); }) : ["bike", "keke", "car", "pickup", "haulage"]).filter(function (k) { return CONFIG.vehicles[k] && CONFIG.vehicles[k].enabled !== false; }); }
   function fareFor(type, km, size, vt) {
     var V = CONFIG.vehicles[vt] || CONFIG.vehicles.bike, step = CONFIG.roundTo || 50, raw = Math.max(V.minFare, V.baseFare + V.perKm * km) * (1 + (CONFIG.boostPct || 0) / 100);
     var f = Math.round(raw / step) * step;
@@ -755,9 +757,9 @@ var ORS_API_KEY = "";
   function applyFareConfig(c) {
     if (!c || typeof c !== "object") return;
     var se = c.sizeExtra || {}, cv = c.vehicles || {};
-    ["bike", "car", "van", "bus", "haulage"].forEach(function (k) {
+    ["bike", "keke", "car", "van", "bus", "pickup", "haulage"].forEach(function (k) {
       var d = CONFIG.vehicles[k], x = cv[k] || (k === "bike" && c.baseFare != null ? c : {});
-      CONFIG.vehicles[k] = { enabled: cv[k] ? cv[k].enabled !== false : (k !== "van" && k !== "bus"), baseFare: num(x.baseFare, d.baseFare, 0, 100000), perKm: num(x.perKm, d.perKm, 0, 10000), minFare: num(x.minFare, d.minFare, 0, 100000) };
+      CONFIG.vehicles[k] = { enabled: cv[k] ? cv[k].enabled !== false : (k !== "van" && k !== "bus" && k !== "keke" && k !== "pickup"), baseFare: num(x.baseFare, d.baseFare, 0, 100000), perKm: num(x.perKm, d.perKm, 0, 10000), minFare: num(x.minFare, d.minFare, 0, 100000) };
     });
     CONFIG.errandFee = num(c.errandFee, CONFIG.errandFee, 0, 100000); CONFIG.marketFee = num(c.marketFee, 0, 0, 100000); CONFIG.boostPct = num(c.boostPct, 0, 0, 300);
     CONFIG.roundTo = [10, 50, 100].indexOf(Number(c.roundTo)) > -1 ? Number(c.roundTo) : 50;
@@ -2024,7 +2026,7 @@ var ORS_API_KEY = "";
     return big || q > 14 ? "haulage" : q > 6 ? "car" : "bike";
   }
   function pickVeh(need, from, to) {
-    var order = ["bike", "car", "haulage"].filter(function (k) { return CONFIG.vehicles[k] && CONFIG.vehicles[k].enabled !== false && RANK[k] >= RANK[need]; });
+    var order = ["bike", "keke", "car", "pickup", "haulage"].filter(function (k) { return CONFIG.vehicles[k] && CONFIG.vehicles[k].enabled !== false && RANK[k] >= RANK[need]; });
     for (var i = 0; i < order.length; i++) if (!zoneHit(order[i], from, to, null)) return order[i];
     return "";
   }
@@ -2180,7 +2182,7 @@ var ORS_API_KEY = "";
     });
     sizeWrap = h("div", { class: "list" }, h("p", { class: "small muted", text: "Parcel size" }), sizeChips);
     var vehChips = h("div", { class: "chips", id: "veh-chips" });
-    ["bike", "car", "van", "bus", "haulage"].forEach(function (k) {
+    ["bike", "keke", "car", "van", "bus", "pickup", "haulage"].forEach(function (k) {
       var c = h("button", { type: "button", class: "chip", id: "v-" + k, "aria-pressed": "false", onclick: function () { if (c.disabled) return; S.form.vt = k; updateForm(); } }, VEH[k]);
       chipVeh[k] = c; vehChips.append(c);
     });
@@ -2290,7 +2292,7 @@ var ORS_API_KEY = "";
     avail.forEach(function (k) { var z = zoneHit(k, p.pickup, p.drop, p.route); if (z) { blocked[k] = z; notes.push(VEH_LONG[k] + " cannot be used for this trip: it goes through " + z + "."); } });
     var usable = avail.filter(function (k) { return !blocked[k]; });
     if (usable.indexOf(f.vt) < 0) f.vt = usable[0] || "";
-    ["bike", "car", "van", "bus", "haulage"].forEach(function (k) {
+    ["bike", "keke", "car", "van", "bus", "pickup", "haulage"].forEach(function (k) {
       var on = avail.indexOf(k) > -1, ch = chipVeh[k]; ch.hidden = !on; ch.disabled = !!blocked[k];
       ch.setAttribute("aria-pressed", String(f.vt === k));
       ch.textContent = VEH[k] + (CAP[k] > 4 ? " (up to " + CAP[k] + ")" : "") + (on && p.pickup && p.drop && !blocked[k] ? "  " + money(fareFor(f.type, kmNow, f.size, k)) : "");
@@ -4143,7 +4145,7 @@ var ORS_API_KEY = "";
     car: [["front", "Front", "Whole vehicle, from the front corner"], ["back", "Back", "Whole vehicle, from the back corner"], ["left", "Left side", "Full side, nothing cut off"], ["right", "Right side", "Full side, nothing cut off"], ["infront", "Inside front", "Dashboard and front seats"], ["inback", "Inside back", "Back seats and boot"]],
     haulage: [["front", "Front", "Whole vehicle, from the front corner"], ["back", "Back", "Whole vehicle, from the back corner"], ["left", "Left side", "Full side, nothing cut off"], ["right", "Right side", "Full side, nothing cut off"], ["cab", "Inside the cab", "Dashboard and seats"], ["load", "Load area", "Empty load area or cargo bed"]]
   };
-  PSLOT.van = PSLOT.car; PSLOT.bus = PSLOT.car;
+  PSLOT.van = PSLOT.car; PSLOT.bus = PSLOT.car; PSLOT.keke = PSLOT.bike; PSLOT.pickup = PSLOT.haulage;
   var PSW = [["#ffffff", "White"], ["#111111", "Black"], ["#c8ccd4", "Silver"], ["#6b7280", "Grey"], ["#c62828", "Red"], ["#1e55c8", "Blue"], ["#1f8a4c", "Green"], ["#f2c200", "Yellow"], ["#ef7d00", "Orange"], ["#6d4c2f", "Brown"]];
   var PF = { edit: false, pp: null, ppLoaded: false, docs: null, draft: {}, busy: false };
   function pfTier() { var d = (S.acct && S.acct.driver) || {}; return VEH[d.tier] ? d.tier : "car"; }
