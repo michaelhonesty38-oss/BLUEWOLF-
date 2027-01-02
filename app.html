@@ -485,6 +485,47 @@ html[data-theme] .top-in b .v{color:var(--gold)}
 html[data-theme] .card{border-radius:16px}
 html[data-theme] .btn{border-radius:14px;min-height:52px}
 html[data-theme] .note-bar{border-radius:12px;font-size:.82rem;text-align:center;font-weight:700;letter-spacing:.03em}
+
+
+/* ===== shop dashboard, prototype look ===== */
+#r-shop #shop-home{border-radius:22px;background:linear-gradient(165deg,var(--ink-3),var(--ink));border:1px solid var(--line);border-top:3px solid var(--gold)}
+#r-shop #shop-home>.row.between:first-child b{font-family:var(--display);font-size:1.7rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+#r-shop #shop-home h4{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+#r-shop .shop-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#r-shop .shop-stats .st{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--ink-2);display:grid;gap:4px}
+#r-shop .shop-stats .st small{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+#r-shop .shop-stats .st b{font-family:var(--display);font-size:1.7rem;line-height:1;color:var(--text)}
+#r-shop .shop-stats .st.hot{border-color:var(--gold)}#r-shop .shop-stats .st.hot b{color:var(--gold)}
+#r-shop #shop-orders>.card,#r-shop #shop-items>.row{border-radius:16px}
+#r-shop #shop-items>.row{border:1px solid var(--line);padding:10px;background:var(--ink-2)}
+#r-shop .btn{border-radius:14px}
+/* ===== driver screens, prototype look ===== */
+#bw-dhero{display:grid;gap:12px;padding:4px 2px 14px}
+#bw-dhero:empty{display:none}
+#bw-dhero .dh-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bw-dhero small{display:block;font-size:.72rem;letter-spacing:.14em;color:var(--gold);font-weight:800;text-transform:uppercase}
+#bw-dhero h2{font-size:2.05rem;line-height:1.02;text-transform:uppercase}
+#bw-dhero .dh-sw{width:74px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--ink-3);position:relative;flex:none;cursor:pointer;padding:0}
+#bw-dhero .dh-sw span{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#9fb0d6;transition:all .2s}
+#bw-dhero .dh-sw.on{background:#2fbf82;border-color:#2fbf82}
+#bw-dhero .dh-sw.on span{left:38px;background:#fff}
+#bw-dhero .dh-card{background:linear-gradient(160deg,var(--ink-3),var(--ink-2));border:1px solid var(--line);border-radius:20px;padding:16px}
+#bw-dhero .dh-card small{color:var(--muted)}
+#bw-dhero .dh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+#bw-dhero .dh-row b{font-family:var(--display);font-size:2.4rem;line-height:1;color:var(--text)}
+#bw-dhero .dh-pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap}
+#bw-dhero .dh-sub{color:var(--muted);font-size:.9rem}
+#driver .card{border-radius:20px;background:linear-gradient(170deg,var(--ink-2),var(--ink));border:1px solid var(--line)}
+#driver .card h3{font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase}
+#driver .card.hl{border-color:var(--gold)}
+#d-wallet .wbal{font-size:3.3rem;color:var(--gold)}
+#d-wallet .wbtns{display:grid;grid-template-columns:1fr;gap:10px}
+#d-wallet .wbtns .btn{width:100%;white-space:normal}
+#d-wallet .wrow,#d-wallet .list>div>div{border-radius:14px}
+#bw-covernote{margin-top:12px}
+#bw-covernote .dh-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bw-covernote .dh-steps div{border:1px solid var(--line);border-radius:14px;padding:10px 8px;font-size:.74rem;color:var(--muted);text-align:center;display:grid;gap:4px;justify-items:center}
+#bw-covernote .dh-steps b{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#241900;display:grid;place-items:center;font-size:.8rem}
 #bw-greet{display:none;gap:8px;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:6px 2px 2px}
 #bw-greet small{display:block;font-size:.72rem;letter-spacing:.12em;color:var(--muted);font-weight:700;text-transform:uppercase}
 #bw-greet h2{font-size:2rem;line-height:1.03}
@@ -829,10 +870,10 @@ var ORS_API_KEY = "";
     var id = "mkp" + (++mkUid), face = photo ? '<clipPath id="c' + id + '"><circle cx="0" cy="-31" r="11.5"/></clipPath><image href="' + photo + '" x="-12" y="-43" width="24" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#c' + id + ')"/>' : '<circle cx="0" cy="-31" r="11.5" fill="#f2b632"/><text x="0" y="-26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#241900" font-family="sans-serif">' + escHtml(initial || "Y") + "</text>";
     return '<svg viewBox="-20 -50 40 54" width="40" height="54" style="overflow:visible;display:block"><defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76b"/><stop offset="1" stop-color="#b8821a"/></linearGradient></defs><ellipse cx="0" cy="0" rx="11" ry="4" fill="rgba(0,0,0,.35)"/><g class="mkbob"><path d="M0 0C-8 -12 -17 -20 -17 -31A17 17 0 1 1 17 -31C17 -20 8 -12 0 0Z" fill="url(#g' + id + ')" stroke="#7a5200" stroke-width="1.5"/><circle cx="0" cy="-31" r="13" fill="#fff"/>' + face + '<ellipse cx="-6" cy="-42" rx="6" ry="3" fill="#fff" opacity=".35"/></g></svg>';
   }
-  function mkSig(p) { return p.cls + "|" + (p.label || "") + "|" + (p.hex || "") + "|" + (p.tier || "") + "|" + (p.photo ? p.photo.length : 0); }
+  function mkSig(p) { return p.cls + "|" + (p.label || "") + "|" + (p.hex || "") + "|" + (p.tier || "") + "|" + (p.face || 1) + "|" + (p.photo ? p.photo.length : 0); }
   function mkClass(p) { return "mk " + p.cls + ((p.cls === "driver" && p.hex) || (p.cls === "rider" && p.pin) ? " d3" : ""); }
   function mkInner(p) {
-    if (p.cls === "driver" && p.hex) return '<div class="mk3car">' + mkCar(p.hex, p.tier) + "</div>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
+    if (p.cls === "driver" && p.hex) return '<div class="mk3car"' + (p.face === -1 ? ' style="transform:scaleX(-1)"' : "") + ">" + mkCar(p.hex, p.tier) + "</div>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
     if (p.cls === "rider" && p.pin) return '<div class="mk3pin">' + mkPin(p.photo, p.initial) + "</div>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
     return "<i></i>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
   }
@@ -1707,9 +1748,52 @@ var ORS_API_KEY = "";
     }
     function fallback() { var m = MiniMap(); m.kind = "mini"; try { swapTo(m); } catch (e) {} }
     api.hint = function (t) { st.hint = t || ""; safe(function () { impl.hint(t); }); };
-    api.marker = function (id, p) { if (p && validLoc(p)) st.markers[id] = p; else delete st.markers[id]; safe(function () { impl.marker(id, p); }); };
-    api.line = function (id, pts, o) { if (pts && pts.length > 1) st.lines[id] = { pts: pts, o: o }; else delete st.lines[id]; safe(function () { impl.line(id, pts, o); }); };
-    api.clear = function () { st.markers = {}; st.lines = {}; safe(function () { impl.clear(); }); };
+    /* the 3D car glides to each new position, facing the way it drives */
+    var glide = {};
+    function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    api.marker = function (id, p) {
+      var ok = p && validLoc(p);
+      if (glide[id]) { cancelAnimationFrame(glide[id].raf); }
+      var prev = st.markers[id];
+      if (ok) st.markers[id] = p; else delete st.markers[id];
+      if (ok && p.cls === "driver" && p.hex && prev && prev.cls === "driver" && (prev.lat !== p.lat || prev.lng !== p.lng) && haversine(prev, p) < 2) {
+        var from = glide[id] && glide[id].cur ? glide[id].cur : { lat: prev.lat, lng: prev.lng }, t0 = performance.now(), dur = 1400, face = p.lng > from.lng ? -1 : p.lng < from.lng ? 1 : (prev.face || 1);
+        p.face = face; var g = glide[id] = { cur: from };
+        (function step(now) {
+          var k = Math.min(1, (now - t0) / dur), e = ease(k), cur = { lat: from.lat + (p.lat - from.lat) * e, lng: from.lng + (p.lng - from.lng) * e };
+          g.cur = cur; var q = {}; for (var kk in p) q[kk] = p[kk]; q.lat = cur.lat; q.lng = cur.lng;
+          safe(function () { impl.marker(id, q); });
+          if (k < 1) g.raf = requestAnimationFrame(step); else g.cur = null;
+        })(t0);
+        return;
+      }
+      if (ok && p.cls === "driver" && prev && prev.face && !p.face) p.face = prev.face;
+      glide[id] = null;
+      safe(function () { impl.marker(id, p); });
+    };
+    /* preview: a car drives along the planned route, round and round */
+    var demo = { raf: 0, on: false };
+    function demoStop() { demo.on = false; cancelAnimationFrame(demo.raf); safe(function () { impl.marker("plancar", null); }); }
+    function demoStart(pts) {
+      demoStop(); demo.on = true;
+      var cum = [0], i; for (i = 1; i < pts.length; i++) cum.push(cum[i - 1] + haversine(pts[i - 1], pts[i]));
+      var total = cum[cum.length - 1]; if (!(total > 0)) return;
+      var dur = Math.max(6000, Math.min(16000, total * 2500)), t0 = performance.now(), lastFace = 1;
+      (function step(now) {
+        if (!demo.on) return;
+        var d = (((now - t0) % dur) / dur) * total, j = 1; while (j < cum.length - 1 && cum[j] < d) j++;
+        var a = pts[j - 1], b = pts[j], seg = cum[j] - cum[j - 1] || 1, f = Math.max(0, Math.min(1, (d - cum[j - 1]) / seg));
+        if (b.lng !== a.lng) lastFace = b.lng > a.lng ? -1 : 1;
+        safe(function () { impl.marker("plancar", { cls: "driver", hex: "#f2b632", tier: "car", face: lastFace, lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f }); });
+        demo.raf = requestAnimationFrame(step);
+      })(t0);
+    }
+    api.line = function (id, pts, o) {
+      if (pts && pts.length > 1) st.lines[id] = { pts: pts, o: o }; else delete st.lines[id];
+      safe(function () { impl.line(id, pts, o); });
+      if (id === "plan") { if (pts && pts.length > 1) { if (!demo.on || demo.key !== pts.length + ":" + pts[0].lat + pts[pts.length - 1].lng) { demo.key = pts.length + ":" + pts[0].lat + pts[pts.length - 1].lng; demoStart(pts); } } else { demo.key = ""; demoStop(); } }
+    };
+    api.clear = function () { st.markers = {}; st.lines = {}; demo.key = ""; demoStop(); safe(function () { impl.clear(); }); };
     api.fit = function (pts) { st.fit = pts; safe(function () { impl.fit(pts); }); };
     api.setView = function (a, b, z) { safe(function () { impl.setView(a, b, z); }); };
     api.fly = function (a, b, z) { safe(function () { if (impl.fly) impl.fly(a, b, z); else impl.setView(a, b, z || 16); }); };
@@ -3080,7 +3164,7 @@ var ORS_API_KEY = "";
         e.ref ? h("p", { class: "small muted", text: "Ref " + e.ref }) : null);
     });
     box.append(h("div", { class: "card hl", id: "wallet" },
-      h("div", { class: "row between" }, h("h3", { text: "Wallet Control Center" }), h("span", { class: "pill " + (active ? "gold" : ""), text: active ? "Sample" : "Coming soon" })),
+      h("div", { class: "row between" }, h("h3", { text: "Your wallet" }), h("span", { class: "pill " + (active ? "gold" : ""), text: active ? "Sample" : "Coming soon" })),
       active ? h("p", { class: "ribbon", text: "SAMPLE PREVIEW. Practice money only. No bank, Paystack or Monnify is connected." })
              : h("p", { class: "small muted", text: "Finished trips are listed below." }),
       h("div", null, h("p", { class: "small muted", text: "Current Balance (₦)" }), h("p", { class: "wbal", id: "w-bal", text: money(bal) })),
@@ -3088,8 +3172,8 @@ var ORS_API_KEY = "";
       !active && waiting ? h("p", { class: "small", text: "Earned so far, not yet payable: " + money(waiting) }) : null,
       msg ? h("p", { class: "small", id: "w-msg", role: "status", text: msg }) : null,
       h("div", { class: "wbtns" },
-        h("button", { type: "button", class: "btn", id: "w-withdraw", disabled: !active, onclick: function () { S.walletPanel = S.walletPanel === "withdraw" ? null : "withdraw"; S.walletMsg = ""; render(); } }, "Instant Withdraw to Bank"),
-        h("button", { type: "button", class: "btn ghost", id: "w-topup", disabled: !active, onclick: function () { S.walletPanel = S.walletPanel === "topup" ? null : "topup"; S.walletMsg = ""; render(); } }, "Top Up Wallet")),
+        h("button", { type: "button", class: "btn", id: "w-withdraw", disabled: !active, onclick: function () { S.walletPanel = S.walletPanel === "withdraw" ? null : "withdraw"; S.walletMsg = ""; render(); } }, "Withdraw to bank"),
+        h("button", { type: "button", class: "btn ghost", id: "w-topup", disabled: !active, onclick: function () { S.walletPanel = S.walletPanel === "topup" ? null : "topup"; S.walletMsg = ""; render(); } }, "Top up")),
       panel,
       h("div", { class: "list" }, h("b", { text: "Transaction history" }), rows.length ? h("div", null, rows) : h("p", { class: "empty", text: "No trips yet. Finished jobs appear here with their split." }))));
   }
@@ -3218,6 +3302,10 @@ var ORS_API_KEY = "";
       h("p", { class: "small muted", text: "Arrival keeps " + SHOP_FEE_PCT + "% of each item sold." }),
       h("p", { class: "small muted", id: "shop-regno", text: "Shop ID  " + (sh.regNo || "not given yet") }),
       h("button", { type: "button", class: "btn ghost", id: "shop-open-toggle", onclick: function () { var v = sh.open === false; sh.open = v; call("/shops/" + sh.id + "/open", "PUT", v).catch(function () { sh.open = !v; }).then(function () { renderShopHome(); }); } }, sh.open === false ? "Open the shop" : "Close the shop"));
+    /* overview tiles */
+    var sales = ords.reduce(function (t, o) { return t + (Number(o.total) || 0); }, 0);
+    function tile(lbl, val, hot) { return h("div", { class: "st" + (hot ? " hot" : "") }, h("small", { text: lbl }), h("b", { text: val })); }
+    card.append(h("div", { class: "shop-stats", id: "shop-stats" }, tile("New orders", String(newN), newN > 0), tile("All orders", String(ords.length)), tile("Goods listed", pl ? String(pl.length) : "-"), tile("Order value", money(sales))));
     /* orders */
     card.append(h("h4", { text: "Orders" + (newN ? " (" + newN + " new)" : "") }));
     var ol = h("div", { class: "list", id: "shop-orders" });
@@ -4328,9 +4416,29 @@ var ORS_API_KEY = "";
       f.parentNode.insertBefore(t, f.nextSibling);
       var rc = document.createElement("div"); rc.id = "bw-recent"; f.parentNode.insertBefore(rc, t);
     }
-    drawRecent(); drawActivity(); drawProfile();
+    drawRecent(); drawActivity(); drawProfile(); drawDriverHero();
     var launch = SHELL.role === "rider" && SHELL.tab === "home" && !(S.form && S.form.mode);
     if (launch) document.body.setAttribute("data-view", "launch"); else document.body.removeAttribute("data-view");
+  }
+  function drawDriverHero() {
+    var dv = document.getElementById("driver"); if (!dv) return;
+    var hero = document.getElementById("bw-dhero");
+    if (!hero) { hero = document.createElement("div"); hero.id = "bw-dhero"; dv.insertBefore(hero, dv.firstChild); }
+    var tab = SHELL.tab, html = "";
+    if (tab === "jobs") {
+      var sw = document.getElementById("online-switch"), today = "", jobsTxt = "";
+      var td = dv.querySelector("#d-main"); if (td) [].forEach.call(td.querySelectorAll("span"), function (sp) { if (/^Today \(/.test(sp.textContent) && sp.nextSibling) { today = sp.nextSibling.textContent; jobsTxt = sp.textContent.replace(/^Today \(|\)$/g, ""); } });
+      html = '<div class="dh-top"><div><small>DRIVER STATUS</small><h2>' + (S.online ? "You\u2019re online" : "You\u2019re offline") + '</h2></div>' +
+        (sw ? '<button type="button" class="dh-sw' + (S.online ? " on" : "") + '" aria-label="Go online or offline"><span></span></button>' : "") + "</div>" +
+        '<div class="dh-card"><small>TODAY\u2019S EARNINGS' + (REST ? "" : " \u00b7 EXAMPLE") + '</small><div class="dh-row"><b>' + escHtml(today || money(0)) + '</b><span class="dh-pill">' + escHtml(jobsTxt || "0 jobs") + "</span></div></div>" +
+        '<p class="dh-sub">' + (S.online ? "Requests near you appear below and on the map." : "Go online to start receiving ride and delivery requests.") + "</p>";
+    } else if (tab === "earnings") html = '<div class="dh-top"><div><small>YOUR MONEY</small><h2>Earnings</h2></div><span class="dh-pill">Bank transfer</span></div>';
+    else if (tab === "cover") html = '<div class="dh-top"><div><small>PROTECTION</small><h2>Cover</h2></div><span class="dh-pill">Vehicle</span></div>';
+    var key = tab + "|" + html; if (hero.getAttribute("data-k") !== key) { hero.setAttribute("data-k", key); hero.innerHTML = html; var b = hero.querySelector(".dh-sw"); if (b) b.onclick = function () { var x = document.getElementById("online-switch"); if (x) x.click(); }; }
+    var st = document.getElementById("policy-state"), cv = document.getElementById("d-cover"), note = document.getElementById("bw-covernote");
+    if (st && cv && /Disabled/.test(st.textContent)) {
+      if (!note) { note = document.createElement("div"); note.id = "bw-covernote"; note.className = "card"; note.innerHTML = "<h3>Cover is not active yet</h3><p class=\"muted\">No insurance is sold or claimed until a licensed insurer has signed with Arrival. When it goes live you will see it here, with your monthly trip progress and the on/off switch.</p><div class=\"dh-steps\"><div><b>1</b>Insurer signs</div><div><b>2</b>Admin switches cover on</div><div><b>3</b>You track it here</div></div>"; cv.appendChild(note); }
+    } else if (note) note.remove();
   }
   function shellRole() { if (isShopAcct()) return "shop"; return document.getElementById("rider").hidden ? "driver" : "rider"; }
   function shellTabs(r) {
