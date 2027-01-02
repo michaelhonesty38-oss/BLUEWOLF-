@@ -174,6 +174,10 @@ details ol { margin: 10px 0 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .mk.drop i { background: var(--gold); border-radius: 4px; }
 .mk.driver i { background: var(--cyan); width: 22px; height: 22px; }
 .mk.rider i { background: #fff; border-color: var(--good); }
+.mk.d3{transform:translate(-50%,-50%)}.mk.d3 i{display:none}.mk.d3 span{position:static;margin-top:2px}
+.mk.rider.d3{transform:translate(-50%,-92%)}.mk3car svg,.mk3pin svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.mkbob{animation:mkbob 1.6s ease-in-out infinite}@keyframes mkbob{50%{transform:translateY(-3px)}}
+.mk3car{animation:mkcar .5s ease-in-out infinite}@keyframes mkcar{50%{transform:translateY(-1.5px)}}
 .mk span { position: absolute; top: 20px; white-space: nowrap; font-size: 11px; font-weight: 600; color: #111; background: rgba(255,255,255,.92); border-radius: 6px; padding: 1px 6px; }
 .mapzoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; }
 .mapzoom button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: rgba(7,9,15,.88); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
@@ -806,6 +810,37 @@ var ORS_API_KEY = "";
     var R = 6371, rad = Math.PI / 180, dLa = (b.lat - a.lat) * rad, dLo = (b.lng - a.lng) * rad;
     var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
     return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  /* ===== ARRIVAL NEXT: 3D-style markers (car in the driver's exact colour, customer pin with profile photo) ===== */
+  function mkOk(h0) { return /^#[0-9a-f]{6}$/i.test(h0 || "") ? h0 : "#c8ccd4"; }
+  function mkMix(h0, t, a) { h0 = mkOk(h0).slice(1); var k = t === "w" ? 255 : 0; return "rgb(" + [0, 2, 4].map(function (i) { var v = parseInt(h0.substr(i, 2), 16); return Math.round(v + (k - v) * a); }).join(",") + ")"; }
+  function mkCarType(t) { return t === "bike" ? "bike" : t === "car" || !t ? "car" : "box"; }
+  function mkCar(hex, tier) {
+    hex = mkOk(hex); var type = mkCarType(tier), t = mkMix(hex, "w", .3), sh = mkMix(hex, "k", .3), d = mkMix(hex, "k", .55), ar = '<ellipse cx="33" cy="38" rx="31" ry="5" fill="rgba(0,0,0,.32)"/>';
+    function wh(x) { return '<g transform="translate(' + x + ' 31)"><ellipse rx="7" ry="7.5" fill="#0d0d10"/><ellipse rx="3.6" ry="4" fill="#b4bac2"/><ellipse rx="1.3" ry="1.4" fill="#555"/></g>'; }
+    var body;
+    if (type === "bike") body = ar + '<path d="M12 30L24 17H40L50 23L54 30" stroke="' + hex + '" stroke-width="5" fill="none" stroke-linejoin="round"/><ellipse cx="35" cy="15.5" rx="11" ry="5" fill="' + t + '"/><ellipse cx="35" cy="17.5" rx="11" ry="4" fill="' + hex + '" opacity=".9"/><rect x="21" y="11" width="15" height="4" rx="2" fill="#1d1d22"/><path d="M50 23L47 10" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="20" r="3" fill="#ffe9a3"/>' + wh(12) + wh(54);
+    else if (type === "box") body = ar + '<path d="M2 30V21L10 10H26V30Z" fill="' + hex + '"/><path d="M10 10H26V14H8Z" fill="' + t + '"/><path d="M11 13H24V19H7Z" fill="#26384a"/><rect x="26" y="4" width="42" height="26" rx="2.5" fill="' + mkMix(hex, "w", .12) + '"/><path d="M26 4H68V8H26Z" fill="' + t + '"/><path d="M26 25H68V30H26Z" fill="' + sh + '"/><rect x="2" y="22" width="4" height="3" rx="1.5" fill="#ffe9a3"/><rect x="65" y="21" width="3" height="4" rx="1.5" fill="#e03b3b"/>' + wh(16) + wh(54);
+    else body = ar + '<path d="M3 30V25Q3 21 8 20L17 18L23 10Q25 8 28 8H43Q46 8 48 10L54 18L58 20Q62 21 62 25V30Z" fill="' + hex + '"/><path d="M23 10Q25 6.5 28 6.5H43Q46 6.5 48 10Z" fill="' + mkMix(hex, "w", .5) + '"/><path d="M17 18L23 10H48L54 18Z" fill="' + t + '"/><path d="M25 12H34V18H21Z M36 12H42L47 18H36Z" fill="#26384a"/><path d="M3 26H62V30H3Z" fill="' + sh + '"/><path d="M34 18V27" stroke="' + d + '" stroke-width="1"/><path d="M8 21L17 19L24 11H31L21 19Z" fill="rgba(255,255,255,.28)"/><rect x="3" y="21" width="5" height="3" rx="1.5" fill="#ffe9a3"/><rect x="58" y="21" width="4" height="3" rx="1.5" fill="#e03b3b"/>' + wh(15) + wh(49);
+    return '<svg viewBox="0 0 70 42" width="64" height="38" style="overflow:visible;display:block">' + body + '</svg>';
+  }
+  var mkUid = 0;
+  function mkPin(photo, initial) {
+    var id = "mkp" + (++mkUid), face = photo ? '<clipPath id="c' + id + '"><circle cx="0" cy="-31" r="11.5"/></clipPath><image href="' + photo + '" x="-12" y="-43" width="24" height="24" preserveAspectRatio="xMidYMid slice" clip-path="url(#c' + id + ')"/>' : '<circle cx="0" cy="-31" r="11.5" fill="#f2b632"/><text x="0" y="-26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#241900" font-family="sans-serif">' + escHtml(initial || "Y") + "</text>";
+    return '<svg viewBox="-20 -50 40 54" width="40" height="54" style="overflow:visible;display:block"><defs><linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76b"/><stop offset="1" stop-color="#b8821a"/></linearGradient></defs><ellipse cx="0" cy="0" rx="11" ry="4" fill="rgba(0,0,0,.35)"/><g class="mkbob"><path d="M0 0C-8 -12 -17 -20 -17 -31A17 17 0 1 1 17 -31C17 -20 8 -12 0 0Z" fill="url(#g' + id + ')" stroke="#7a5200" stroke-width="1.5"/><circle cx="0" cy="-31" r="13" fill="#fff"/>' + face + '<ellipse cx="-6" cy="-42" rx="6" ry="3" fill="#fff" opacity=".35"/></g></svg>';
+  }
+  function mkSig(p) { return p.cls + "|" + (p.label || "") + "|" + (p.hex || "") + "|" + (p.tier || "") + "|" + (p.photo ? p.photo.length : 0); }
+  function mkClass(p) { return "mk " + p.cls + ((p.cls === "driver" && p.hex) || (p.cls === "rider" && p.pin) ? " d3" : ""); }
+  function mkInner(p) {
+    if (p.cls === "driver" && p.hex) return '<div class="mk3car">' + mkCar(p.hex, p.tier) + "</div>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
+    if (p.cls === "rider" && p.pin) return '<div class="mk3pin">' + mkPin(p.photo, p.initial) + "</div>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
+    return "<i></i>" + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "");
+  }
+
+  function mkDriverLook(o) {
+    if (S.role === "driver" || !o) { var d = (REST && S.acct && S.acct.driver) || {}; return { hex: d.colourHex || "#c8ccd4", tier: d.tier || (S.profile && S.profile.tier) || "car" }; }
+    var c = o.driverId && DCARD[o.driverId] && DCARD[o.driverId].d; if (o.driverId) loadCard(o.driverId);
+    return { hex: (c && c.chex) || "#c8ccd4", tier: (c && c.tier) || o.vType || "car" };
   }
   function validLoc(l) { return l && typeof l.lat === "number" && typeof l.lng === "number" && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180; }
   function etaText(km) { var m = Math.max(1, Math.round(km / CONFIG.speedKmh * 60)); return (km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1) + " km") + " away, about " + m + " min"; }
@@ -1526,9 +1561,10 @@ var ORS_API_KEY = "";
     api.marker = function (id, p) {
       if (!p || !validLoc(p)) { if (markers[id]) { markers[id].el.remove(); delete markers[id]; } return; }
       var m = markers[id];
-      if (!m || m.cls !== p.cls) {
+      if (!m || m.sig !== mkSig(p)) {
         if (m) m.el.remove();
-        m = markers[id] = { cls: p.cls, el: h("div", { class: "mk " + p.cls }, h("i"), p.label ? h("span", { text: p.label }) : null) };
+        var mel = h("div", { class: mkClass(p) }); mel.innerHTML = mkInner(p);
+        m = markers[id] = { cls: p.cls, sig: mkSig(p), el: mel };
         mkLayer.append(m.el);
       }
       m.lat = p.lat; m.lng = p.lng; redraw();
@@ -1606,10 +1642,10 @@ var ORS_API_KEY = "";
     api.marker = function (id, p) {
       var cur = markers[id];
       if (!p || !validLoc(p)) { if (cur) { cur.m.remove(); delete markers[id]; } return; }
-      if (!cur || cur.cls !== p.cls || cur.label !== p.label) {
+      if (!cur || cur.sig !== mkSig(p)) {
         if (cur) cur.m.remove();
-        var root = h("div", { class: "ml-mk" }); root.innerHTML = '<div class="mk ' + escHtml(p.cls) + '"><i></i>' + (p.label ? "<span>" + escHtml(p.label) + "</span>" : "") + "</div>";
-        cur = markers[id] = { cls: p.cls, label: p.label, m: new maplibregl.Marker({ element: root }).setLngLat([p.lng, p.lat]).addTo(map) };
+        var root = h("div", { class: "ml-mk" }); root.innerHTML = '<div class="' + mkClass(p) + '">' + mkInner(p) + "</div>";
+        cur = markers[id] = { cls: p.cls, sig: mkSig(p), m: new maplibregl.Marker({ element: root }).setLngLat([p.lng, p.lat]).addTo(map) };
       } else cur.m.setLngLat([p.lng, p.lat]);
     };
     api.line = function (id, pts, o) {
@@ -2703,8 +2739,9 @@ var ORS_API_KEY = "";
     else { drv = validLoc(o.driverLoc) ? o.driverLoc : null; rid = mineLoc; }
     M.marker("pickup", pick ? { lat: pick.lat, lng: pick.lng, cls: "pickup", label: sl(o) ? "Store" : "Pickup" } : null);
     M.marker("drop", drop ? { lat: drop.lat, lng: drop.lng, cls: "drop", label: sl(o) ? "Home" : "Drop-off" } : null);
-    M.marker("driver", drv ? { lat: drv.lat, lng: drv.lng, cls: "driver", label: S.role === "driver" ? "You" : "Driver" } : null);
-    M.marker("rider", rid ? { lat: rid.lat, lng: rid.lng, cls: "rider", label: S.role === "driver" ? "Rider" : "You" } : null);
+    var dv = mkDriverLook(o);
+    M.marker("driver", drv ? { lat: drv.lat, lng: drv.lng, cls: "driver", label: S.role === "driver" ? "You" : "Driver", hex: dv.hex, tier: dv.tier } : null);
+    M.marker("rider", rid ? { lat: rid.lat, lng: rid.lng, cls: "rider", label: S.role === "driver" ? "Rider" : "You", pin: true, photo: S.role === "driver" ? "" : (S.acct && S.acct.photo || ""), initial: S.role === "driver" ? "R" : String((S.acct && S.acct.name) || "Y").trim().charAt(0).toUpperCase() } : null);
     if (!pick || !drop) { if (trackUi.note && !trackUi.note.textContent) trackUi.note.textContent = "This order has no map pins."; return; }
     var target = (o.status === "ongoing") ? drop : pick;
     M.line("plan", null);
@@ -3322,7 +3359,7 @@ var ORS_API_KEY = "";
     idleIds.forEach(function (id) { M.marker(id, null); }); idleIds = [];
     M.hint("");
     M.line("plan", null); M.marker("pickup", null); M.marker("drop", null); M.marker("rider", null);
-    M.marker("driver", me ? { lat: me.lat, lng: me.lng, cls: "driver", label: "You" } : null); if (me) pts.push(me);
+    var dvl = mkDriverLook(null); M.marker("driver", me ? { lat: me.lat, lng: me.lng, cls: "driver", label: "You", hex: dvl.hex, tier: dvl.tier } : null); if (me) pts.push(me);
     if (S.online) idleOpen().forEach(function (o, i) {
       if (!validLoc({ lat: o.pLat, lng: o.pLng })) return;
       var id = "rq" + i, d = me ? haversine(me, { lat: o.pLat, lng: o.pLng }) : null; idleIds.push(id);
