@@ -1204,15 +1204,20 @@ var ORS_API_KEY = "";
   function doRegister(name, phone, pw, driver, email, docs, shop) {
     var exists = function () { var x = new Error("exists"); x.body = { error: { message: "EMAIL_EXISTS" } }; return x; };
     /* If an earlier sign-up made the login but did not finish saving the profile, the same phone and password finish it now. */
+    var upg = null;
     return phoneGenOf(phone).then(function (g) { var em0 = phoneEmail(phone, g); return authPost("accounts:signUp", { email: em0, password: pw, returnSecureToken: true }).catch(function (e) {
       var m = e && e.body && e.body.error && e.body.error.message || "";
       if (!/EMAIL_EXISTS/.test(m)) throw e;
       return authPost("accounts:signInWithPassword", { email: em0, password: pw, returnSecureToken: true }).then(function (j) {
         setAuth(j);
-        return call("/users/" + AUTH.uid, "GET").then(function (d) { if (d) { AUTH = null; lsSet("bw_auth", ""); throw exists(); } return j; });
+        return call("/users/" + AUTH.uid, "GET").then(function (d) {
+          /* A customer who signs up again as a driver with the same phone and password is upgraded, not blocked. */
+          if (d && driver && !shop && d.status === "active" && d.kind !== "shop" && (!d.driverStatus || d.driverStatus === "none")) { upg = d; return j; }
+          if (d) { AUTH = null; lsSet("bw_auth", ""); throw exists(); } return j; });
       }, function () { throw exists(); });
     }).then(function (j) {
       setAuth(j);
+      if (upg) return call("/users/" + AUTH.uid, "PATCH", { driverStatus: "pending", driver: driver }).then(function () { return saveDriverDocs(docs); });
       var doc = { name: name, phone: phone, status: "active", driverStatus: driver ? "pending" : "none", createdAt: Date.now() };
       if (shop) doc.kind = "shop";
       if (driver) doc.driver = driver;
@@ -4213,7 +4218,7 @@ var ORS_API_KEY = "";
       rootEl.append(h("div", { class: "card pfstack" }, h("h3", { text: "Your shop" }), h("p", { class: "small muted", style: "margin:0", text: "Shop details, products and photos are managed on the Overview tab. Owner ID details are private and only Arrival admin can see them." })));
     }
     rootEl.append(h("div", { class: "card pfstack" }, h("b", { text: "Account type" }), h("p", { class: "small muted", style: "margin:0", text: role === "rider" ? "Only customers can change account type, and it is done on the Arrival website, where you give the extra details we need." : "Driver and shop accounts cannot be switched inside the app." }),
-      role === "rider" ? h("a", { class: "btn ghost", href: "index.html#join", style: "text-decoration:none" }, "Become a driver or shop partner") : null));
+      role === "rider" ? h("a", { class: "btn ghost", href: (isNativeApp() ? "https://michaelhonesty38-oss.github.io/BLUEWOLF-/app.html?driver=1" : "app.html?driver=1"), style: "text-decoration:none" }, "Become a driver") : null));
   }
   function pfPickBtn(label, slot) {
     return h("button", { type: "button", class: "btn ghost", onclick: function () {
